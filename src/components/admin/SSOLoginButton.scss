@@ -1,0 +1,41 @@
+.sso-login-error {
+  width: 100%;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--theme-error-750);
+  background: var(--theme-error-100);
+  border: 1px solid var(--theme-error-200);
+  border-radius: 4px;
+}
+
+.sso-login {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+
+  &__divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--theme-elevation-500);
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--theme-elevation-150);
+    }
+  }
+
+  // Payload buttons carry their own vertical margin
+  .sso-login__button {
+    width: 100%;
+    margin: 0;
+  }
+}

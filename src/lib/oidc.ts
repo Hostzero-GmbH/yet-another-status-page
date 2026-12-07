@@ -23,6 +23,7 @@ import { getServerUrl } from '@/lib/utils'
  *   OIDC_ALLOWED_GROUPS  - Comma-separated list of groups allowed to access (default: allow all)
  *   OIDC_GROUP_CLAIM     - Name of the claim containing groups (default: "groups")
  *   OIDC_DISABLE_LOCAL_LOGIN - Disable password login when SSO is enabled: "true" or "false" (default: "false")
+ *   OIDC_BUTTON_LABEL    - Text of the SSO button on the admin login page (default: "Sign in with SSO")
  * 
  * Group-Based Access Control:
  *   To restrict access to specific groups, configure your IdP to include group claims

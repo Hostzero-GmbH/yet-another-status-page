@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isLocalLoginDisabled } from '@/lib/oidc'
+import { isLocalLoginDisabled, isOIDCEnabled } from '@/lib/oidc'
 import { isDemoMode, getDemoUserEmail } from '@/lib/demo'
 import { getServerUrl } from '@/lib/utils'
 
@@ -87,6 +87,21 @@ export const Users: CollectionConfig = {
       ],
       admin: {
         description: 'User role for access control',
+      },
+    },
+    {
+      // Subject identifier from the OIDC provider. Declared here, not only by
+      // the OIDC plugin, so the database schema is the same with and without SSO.
+      name: 'sub',
+      type: 'text',
+      index: true,
+      access: {
+        update: () => false,
+      },
+      admin: {
+        hidden: !isOIDCEnabled(),
+        readOnly: true,
+        description: 'Subject identifier from the SSO provider',
       },
     },
   ],
