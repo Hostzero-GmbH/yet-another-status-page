@@ -47,7 +47,8 @@ When deploying Yet Another Status Page, please follow these security best practi
 ### Environment Variables
 
 - **Never commit secrets** to version control
-- Use strong, unique values for `PAYLOAD_SECRET` (32+ characters)
+- Use strong, unique values for `PAYLOAD_SECRET` (32+ characters, e.g. `openssl rand -hex 32`). The application refuses to start when it is unset or set to one of the placeholder values from this repository
+- Changing `PAYLOAD_SECRET` signs out all users and invalidates existing API keys
 - Use secure passwords for database connections
 - Store secrets in a secrets manager when possible
 

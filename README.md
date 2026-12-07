@@ -54,6 +54,9 @@ Password: demo2026#
 git clone https://github.com/Hostzero-GmbH/yet-another-status-page.git
 cd yet-another-status-page
 
+# Set a random secret (required, the app refuses to start without one)
+echo "PAYLOAD_SECRET=$(openssl rand -hex 32)" > .env
+
 # Start the services
 docker compose up -d
 ```
@@ -74,6 +77,9 @@ sandboxes, or public showcase pages.
 > or disposable database - never on production data.
 
 ```bash
+# PAYLOAD_SECRET is required (skip if .env already has one)
+echo "PAYLOAD_SECRET=$(openssl rand -hex 32)" >> .env
+
 docker compose -f docker-compose.demo.yml up -d
 ```
 

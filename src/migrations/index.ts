@@ -3,6 +3,7 @@ import * as migration_20260112_163613_split_email_sms_settings from './20260112_
 import * as migration_20260516_125650_add_maintenance_retention from './20260516_125650_add_maintenance_retention';
 import * as migration_20260731_171745_add_api_key_strategy from './20260731_171745_add_api_key_strategy';
 import * as migration_20260821_192600_add_localization_settings from './20260821_192600_add_localization_settings';
+import * as migration_20261208_090000_add_reset_password_requested_at from './20261208_090000_add_reset_password_requested_at';
 
 export const migrations = [
   {
@@ -29,5 +30,10 @@ export const migrations = [
     up: migration_20260821_192600_add_localization_settings.up,
     down: migration_20260821_192600_add_localization_settings.down,
     name: '20260821_192600_add_localization_settings',
+  },
+  {
+    up: migration_20261208_090000_add_reset_password_requested_at.up,
+    down: migration_20261208_090000_add_reset_password_requested_at.down,
+    name: '20261208_090000_add_reset_password_requested_at',
   },
 ];

@@ -44,6 +44,9 @@ DEMO_RESET_INTERVAL_MINUTES=60
 ### 2. Start with Docker (Recommended)
 
 ```bash
+# PAYLOAD_SECRET is required (skip if .env already has one)
+echo "PAYLOAD_SECRET=$(openssl rand -hex 32)" >> .env
+
 docker compose -f docker-compose.demo.yml up -d
 ```
 

@@ -9,7 +9,7 @@ Yet Another Status Page is configured through environment variables and the admi
 | Variable | Description | Example |
 |----------|-------------|---------|
 | `DATABASE_URI` | PostgreSQL connection string | `postgres://user:pass@host:5432/db` |
-| `PAYLOAD_SECRET` | Secret key for encryption (min 32 chars) - [Generate one](https://payloadsecret.com/) | `your-super-secret-key-here-32ch` |
+| `PAYLOAD_SECRET` | Secret key for sessions and encryption (min 32 chars). Generate one with `openssl rand -hex 32`. The app refuses to start when it is unset or a placeholder value | (random string) |
 | `SERVER_URL` | Public URL of your status page | `https://status.example.com` |
 
 > **Note**: On Vercel, both `POSTGRES_URL` and `SERVER_URL` are automatically detected:
