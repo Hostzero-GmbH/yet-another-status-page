@@ -4,6 +4,7 @@ import * as migration_20260516_125650_add_maintenance_retention from './20260516
 import * as migration_20260731_171745_add_api_key_strategy from './20260731_171745_add_api_key_strategy';
 import * as migration_20260821_192600_add_localization_settings from './20260821_192600_add_localization_settings';
 import * as migration_20261208_090000_add_reset_password_requested_at from './20261208_090000_add_reset_password_requested_at';
+import * as migration_20261208_100000_add_users_sub from './20261208_100000_add_users_sub';
 
 export const migrations = [
   {
@@ -35,5 +36,10 @@ export const migrations = [
     up: migration_20261208_090000_add_reset_password_requested_at.up,
     down: migration_20261208_090000_add_reset_password_requested_at.down,
     name: '20261208_090000_add_reset_password_requested_at',
+  },
+  {
+    up: migration_20261208_100000_add_users_sub.up,
+    down: migration_20261208_100000_add_users_sub.down,
+    name: '20261208_100000_add_users_sub',
   },
 ];

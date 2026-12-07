@@ -90,6 +90,9 @@ export default buildConfig({
     },
     components: {
       beforeDashboard: ['@/components/admin/DashboardWidgets#DashboardWidgets'],
+      // Both render nothing unless OIDC is configured
+      beforeLogin: ['@/components/admin/SSOLoginButton#SSOLoginError'],
+      afterLogin: ['@/components/admin/SSOLoginButton#SSOLoginButton'],
     },
   },
   collections: [

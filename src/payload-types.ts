@@ -416,6 +416,10 @@ export interface User {
    * User role for access control
    */
   role: 'admin' | 'editor';
+  /**
+   * Subject identifier from the SSO provider
+   */
+  sub?: string | null;
   updatedAt: string;
   createdAt: string;
   enableAPIKey?: boolean | null;
@@ -761,6 +765,7 @@ export interface SubscribersSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  sub?: T;
   updatedAt?: T;
   createdAt?: T;
   enableAPIKey?: T;

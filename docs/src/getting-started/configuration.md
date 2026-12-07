@@ -58,6 +58,13 @@ Enable Single Sign-On with any OIDC-compliant identity provider (Keycloak, Okta,
 | `OIDC_ALLOWED_GROUPS` | Comma-separated list of allowed groups | (allow all) |
 | `OIDC_GROUP_CLAIM` | Claim name containing groups | `groups` |
 | `OIDC_DISABLE_LOCAL_LOGIN` | Disable password login (SSO-only) | `false` |
+| `OIDC_BUTTON_LABEL` | Text of the SSO button on the admin login page | `Sign in with SSO` |
+
+When all five required variables are set, the admin login page (`/admin/login`) shows an SSO button below the password form. With `OIDC_DISABLE_LOCAL_LOGIN=true` the button is the only way to sign in.
+
+![Admin login page with the SSO button](../images/sso-login.jpg)
+
+If a sign-in attempt fails, the login page shows the reason (sign-in failed, account not in an allowed group, or identity provider unreachable); details are written to the server log.
 
 #### Provider-Specific URLs
 
