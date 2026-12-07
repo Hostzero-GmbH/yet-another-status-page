@@ -26,7 +26,8 @@ export const Notifications: CollectionConfig = {
     description: 'Manage and send notifications to subscribers',
   },
   access: {
-    read: () => true,
+    // Drafts and message bodies are internal; nothing public reads this collection
+    read: ({ req: { user } }) => !!user,
     create: ({ req: { user } }) => !!user,
     update: ({ req: { user } }) => !!user,
     delete: ({ req: { user } }) => !!user,

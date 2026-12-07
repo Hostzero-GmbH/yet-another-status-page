@@ -5,6 +5,12 @@ import config from '@payload-config'
 export async function GET(request: NextRequest) {
   try {
     const payload = await getPayload({ config })
+
+    // Admin UI only
+    const { user } = await payload.auth({ headers: request.headers })
+    if (!user) {
+      return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+    }
     const { searchParams } = new URL(request.url)
     const channel = searchParams.get('channel') || 'both'
 

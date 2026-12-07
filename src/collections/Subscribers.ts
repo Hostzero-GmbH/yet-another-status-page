@@ -26,7 +26,9 @@ export const Subscribers: CollectionConfig = {
   },
   access: {
     read: authenticatedOrTestWrite,
-    create: () => true, // Public subscription
+    // Public sign-ups go through /api/subscribe (rate limited, with verification),
+    // which uses the local API and is not subject to this rule
+    create: authenticatedOrTestWrite,
     update: authenticatedOrTestWrite,
     delete: authenticatedOrTestWrite,
   },

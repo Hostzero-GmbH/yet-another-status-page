@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { authenticatedOrTest } from '@/lib/access'
 
 export const EmailSettings: GlobalConfig = {
   slug: 'email-settings',
@@ -7,7 +8,8 @@ export const EmailSettings: GlobalConfig = {
     group: 'Configuration',
   },
   access: {
-    read: () => true,
+    // Contains provider host names and account identifiers; only read server-side
+    read: authenticatedOrTest,
   },
   fields: [
     {

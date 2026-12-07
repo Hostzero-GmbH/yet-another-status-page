@@ -43,6 +43,7 @@ import { isDemoMode } from '@/lib/demo'
 
 // Utils
 import { getServerUrl } from '@/lib/utils'
+import { getPayloadSecret } from '@/lib/secret'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -117,7 +118,7 @@ export default buildConfig({
       FixedToolbarFeature(),
     ],
   }),
-  secret: process.env.PAYLOAD_SECRET || 'default-secret-change-me',
+  secret: getPayloadSecret(),
   typescript: {
     outputFile: path.resolve(dirname, 'src/payload-types.ts'),
   },

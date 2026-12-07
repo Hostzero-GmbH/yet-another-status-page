@@ -7,7 +7,7 @@ services:
       - "3000:3000"
     environment:
       - DATABASE_URI=postgres://hostzero:${POSTGRES_PASSWORD:-changeme}@db:5432/hostzero_status
-      - PAYLOAD_SECRET=${PAYLOAD_SECRET:-change-this-to-a-random-32-char-string}
+      - PAYLOAD_SECRET=${PAYLOAD_SECRET:?Set PAYLOAD_SECRET in .env, e.g. with openssl rand -hex 32}
       - SERVER_URL=${SERVER_URL:-http://localhost:3000}
       - DEMO_MODE=true
       - DEMO_USER_EMAIL=${DEMO_USER_EMAIL:-demo@yasp.io}

@@ -27,6 +27,12 @@ export const authenticatedOrTestWrite: Access = ({ req: { user } }) => {
 }
 
 /**
+ * Allows access only to authenticated users,
+ * or everyone in test mode. Use for data that must not be public.
+ */
+export const authenticatedOrTest: Access = authenticatedOrTestWrite
+
+/**
  * Standard CRUD access for most collections:
  * - Read: Public
  * - Create/Update/Delete: Authenticated users or test mode
