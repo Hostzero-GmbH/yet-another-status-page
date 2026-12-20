@@ -9,9 +9,10 @@ Incidents represent unplanned service disruptions or issues affecting your infra
 3. Fill in the incident details:
    - **Title** - Brief description (e.g., "API Gateway Latency Issues")
    - **Affected Services** - Select impacted services
-   - **Status** - Current investigation status
-   - **Impact** - Severity level
+   - **Updates** - Add the first update with its status and a message
 4. Click **Save**
+
+The incident's status is not set directly. It is always the status of its latest update.
 
 A notification draft is automatically created when you save.
 
@@ -32,14 +33,9 @@ Investigating → Identified → Monitoring → Resolved
 
 You can skip statuses if appropriate (e.g., go directly to Resolved for quick fixes).
 
-## Impact Levels
-
-| Impact | Description | Display |
-|--------|-------------|---------|
-| Operational | No user impact (informational) | 🟢 Green |
-| Degraded Performance | Slower than normal | 🟡 Yellow |
-| Partial Outage | Some functionality unavailable | 🟠 Orange |
-| Major Outage | Service completely unavailable | 🔴 Red |
+An incident has no severity of its own. What visitors see as the overall status comes from
+the status of your services, so set the affected services to "Degraded Performance",
+"Partial Outage" or "Major Outage" yourself (see [Managing Services](./services.md)).
 
 ## Adding Updates
 
@@ -59,9 +55,9 @@ A new notification draft is automatically created for each update.
 ## Resolving an Incident
 
 1. Open the incident
-2. Change **Status** to "Resolved"
-3. The **Resolved At** timestamp is automatically set
-4. Click **Save**
+2. Add an update with the status "Resolved"
+3. Click **Save**. The **Resolved At** timestamp is set from that update.
+4. Set the affected services back to "Operational"
 5. Review and send the final notification
 
 ## Incident Permalinks

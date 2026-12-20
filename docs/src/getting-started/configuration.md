@@ -153,9 +153,14 @@ Access **Configuration → Site Settings** to configure:
 - **Site Description**: Meta description for SEO
 - **Favicon**: Custom favicon for your status page
 - **Logos**: Light and dark theme logos
-- **SEO**: Meta titles and descriptions
+- **SEO**: Meta titles and descriptions, and whether search engines may index the site
+- **Theme**: Accent colors for light and dark mode, custom CSS
+- **Status Labels**: The names of service, incident and maintenance statuses
 - **Status Override**: Maintenance mode and custom messages
+- **Maintenance**: How long finished maintenances stay on the status page
 - **Localization**: Timezone, locale, and week start (see below)
+
+Theme, status labels and search indexing are described in [Pages](../admin/pages.md). The pages themselves are edited under **Pages**, not in the settings.
 
 #### Localization
 

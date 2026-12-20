@@ -44,13 +44,20 @@ export function json(request: Request, body: unknown, contentType = 'application
 }
 
 /** Text response with CORS, short public caching and ETag / 304 handling. */
-export function text(request: Request, body: string, contentType: string, cacheControl = CACHE_CONTROL): Response {
+export function text(
+  request: Request,
+  body: string,
+  contentType: string,
+  cacheControl = CACHE_CONTROL,
+  extraHeaders: Record<string, string> = {},
+): Response {
   const etag = `W/"${createHash('sha1').update(body).digest('base64url')}"`
   const headers = {
     'Content-Type': contentType,
     'Cache-Control': cacheControl,
     ETag: etag,
     ...CORS_HEADERS,
+    ...extraHeaders,
   }
   const ifNoneMatch = (request.headers.get('if-none-match') ?? '').split(',').map((t) => t.trim())
   if (ifNoneMatch.includes(etag) || ifNoneMatch.includes('*')) {

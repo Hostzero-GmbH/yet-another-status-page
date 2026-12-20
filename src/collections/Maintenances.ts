@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { resolveLabels } from '@/core/labels'
 import { maintenanceStatusOptions, resolveScheduledStatus, type MaintenanceStatus } from '@/core/maintenances'
 import { createMaintenanceNotificationDraft, type MaintenanceNotificationDraft } from '@/delivery/notificationDrafts'
 import { generateShortId } from '@/lib/shortId'
@@ -276,16 +277,11 @@ export const Maintenances: CollectionConfig = {
           return doc
         }
 
-        const statusLabels: Record<string, string> = {
-          upcoming: 'Scheduled',
-          in_progress: 'In Progress',
-          completed: 'Completed',
-          cancelled: 'Cancelled',
-        }
         const title = doc.title || 'Maintenance'
         const shortId = doc.shortId || ''
-        const statusLabel = statusLabels[doc.status] || doc.status || 'Update'
         const settings = await req.payload.findGlobal({ slug: 'settings' })
+        const statusLabels: Record<string, string> = resolveLabels(settings).maintenance
+        const statusLabel = statusLabels[doc.status] || doc.status || 'Update'
         const startTimeStr = formatScheduleTime(doc.scheduledStartAt, settings)
         const endTimeStr = formatScheduleTime(doc.scheduledEndAt, settings)
 

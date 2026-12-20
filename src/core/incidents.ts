@@ -1,15 +1,13 @@
+import { labelDefaults } from './labels'
+
 export const incidentStatusOptions = [
-  { label: 'Investigating', value: 'investigating' },
-  { label: 'Identified', value: 'identified' },
-  { label: 'Monitoring', value: 'monitoring' },
-  { label: 'Resolved', value: 'resolved' },
+  { label: labelDefaults.incident.investigating, value: 'investigating' },
+  { label: labelDefaults.incident.identified, value: 'identified' },
+  { label: labelDefaults.incident.monitoring, value: 'monitoring' },
+  { label: labelDefaults.incident.resolved, value: 'resolved' },
 ] as const
 
 export type IncidentStatus = (typeof incidentStatusOptions)[number]['value']
-
-export const incidentStatusLabels = Object.fromEntries(
-  incidentStatusOptions.map(({ label, value }) => [value, label]),
-) as Record<IncidentStatus, string>
 
 type UpdateLike = { status?: string | null; createdAt?: string | null }
 

@@ -213,7 +213,7 @@ hooks: {
 ### Database Reset
 
 The reset process:
-1. Clears all user-generated data (incidents, services, subscribers, media, etc.)
+1. Clears all user-generated data (incidents, services, subscribers, media, pages, etc.) and recreates the built-in pages with their default layout
 2. Preserves the demo user account
 3. Resets Site, Email and SMS settings to their defaults (including SMTP/Twilio credentials)
 4. Re-seeds with fresh demo data
@@ -327,7 +327,7 @@ DEMO_USER_PASSWORD=SecureDemo123!
 
 ### Customize Demo Data
 
-Edit `scripts/seed-demo-data.ts` to customize:
+Edit `src/lib/seed-demo-data.ts` to customize:
 - Service names and statuses
 - Incident content and timelines
 - Maintenance schedules

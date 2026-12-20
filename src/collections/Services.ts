@@ -1,15 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { serviceStatusOptions } from '@/core/status'
 import { standardAccess } from '@/lib/access'
-
-export const serviceStatusOptions = [
-  { label: 'Operational', value: 'operational' },
-  { label: 'Degraded Performance', value: 'degraded' },
-  { label: 'Partial Outage', value: 'partial' },
-  { label: 'Major Outage', value: 'major' },
-  { label: 'Under Maintenance', value: 'maintenance' },
-] as const
-
-export type ServiceStatus = (typeof serviceStatusOptions)[number]['value']
 
 export const Services: CollectionConfig = {
   slug: 'services',

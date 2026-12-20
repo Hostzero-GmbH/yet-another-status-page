@@ -1,7 +1,16 @@
 import type { Where } from 'payload'
-import type { Service, Setting } from '@/payload-types'
+import type { Setting } from '@/payload-types'
+import { labelDefaults } from './labels'
 
-export type ServiceStatus = Service['status']
+export const serviceStatusOptions = [
+  { label: labelDefaults.service.operational, value: 'operational' },
+  { label: labelDefaults.service.degraded, value: 'degraded' },
+  { label: labelDefaults.service.partial, value: 'partial' },
+  { label: labelDefaults.service.major, value: 'major' },
+  { label: labelDefaults.service.maintenance, value: 'maintenance' },
+] as const
+
+export type ServiceStatus = (typeof serviceStatusOptions)[number]['value']
 
 /**
  * Maintenances shown on the status page: anything not finished, plus terminal ones
@@ -29,7 +38,7 @@ const severityOrder: ServiceStatus[] = ['major', 'partial', 'degraded', 'mainten
 
 /** Worst service status wins; the global maintenance mode flag overrides everything. */
 export function computeOverallStatus(
-  services: Array<Pick<Service, 'status'>>,
+  services: Array<{ status?: ServiceStatus | null }>,
   settings: Pick<Setting, 'maintenanceModeEnabled'>,
 ): ServiceStatus {
   if (settings.maintenanceModeEnabled) return 'maintenance'

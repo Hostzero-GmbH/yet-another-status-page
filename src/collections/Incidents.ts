@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
-import { incidentStatusLabels, incidentStatusOptions } from '@/core/incidents'
+import { incidentStatusOptions } from '@/core/incidents'
+import { resolveLabels } from '@/core/labels'
 import { createIncidentNotificationDraft, type IncidentNotificationDraft } from '@/delivery/notificationDrafts'
 import { generateShortId } from '@/lib/shortId'
 import { standardAccess } from '@/lib/access'
@@ -143,7 +144,9 @@ export const Incidents: CollectionConfig = {
           return doc
         }
 
-        const statusLabels: Record<string, string> = incidentStatusLabels
+        const statusLabels: Record<string, string> = resolveLabels(
+          await req.payload.findGlobal({ slug: 'settings' }),
+        ).incident
         const title = doc.title || 'Incident'
         const shortId = doc.shortId || ''
         const currentUpdates = doc.updates || []
@@ -152,7 +155,7 @@ export const Incidents: CollectionConfig = {
         // On create, use the first update for the initial notification
         if (operation === 'create' && currentUpdates.length > 0) {
           const firstUpdate = currentUpdates[0]
-          const statusLabel = statusLabels[firstUpdate.status] || firstUpdate.status || 'Investigating'
+          const statusLabel = statusLabels[firstUpdate.status] || firstUpdate.status || statusLabels.investigating
           
           const notificationData: IncidentNotificationDraft = {
             docId: doc.id,

@@ -103,11 +103,14 @@ npm run dev
 | `npx payload migrate` | Run database migrations |
 | `npm run generate:types` | Generate TypeScript types |
 | `npm run generate:importmap` | Generate import map for custom components |
+| `npm run lint` / `npm run typecheck` | ESLint and TypeScript checks |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | End-to-end tests in Docker (Playwright) |
 
 ## Project Structure
 
 ```
-status-page/
+yet-another-status-page/
 ├── src/
 │   ├── app/                    # Next.js App Router
 │   │   ├── (frontend)/         # Public status pages
@@ -118,11 +121,15 @@ status-page/
 │   │   ├── admin/              # Admin panel components
 │   │   └── status/             # Status page components
 │   ├── globals/                # Payload CMS globals
+│   ├── core/                   # Status rules (no React)
+│   ├── delivery/               # Notifications, email, SMS, public API, feeds
+│   ├── blocks/                 # Page blocks and page rendering
 │   ├── lib/                    # Utility functions
-│   └── tasks/                  # Background job handlers
+│   └── migrations/             # Database migrations
 ├── public/                     # Static assets
-├── payload.config.ts           # Payload CMS configuration
-└── tailwind.config.ts          # Tailwind CSS configuration
+├── scripts/                    # Test runners, demo seed, block previews
+├── tests/                      # Playwright E2E tests
+└── payload.config.ts           # Payload CMS configuration
 ```
 
 ## Making Changes
@@ -149,12 +156,13 @@ status-page/
 ## Testing
 
 ```bash
-# Type checking
-npm run typecheck
-
-# Build test
-npm run build
+npm run lint && npm run typecheck   # static checks
+npm test                            # unit tests (Vitest), files named *.test.ts next to the code
+npm run test:e2e                    # end-to-end tests (Playwright) against a fresh Docker environment
+./scripts/test-upgrade.sh           # previous release, then this build, on the same database
 ```
+
+See [Architecture](./architecture.md#testing) for what each layer covers.
 
 ## Debugging
 

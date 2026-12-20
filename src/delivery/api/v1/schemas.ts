@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { incidentStatusOptions } from '@/core/incidents'
 import { maintenanceStatusOptions } from '@/core/maintenances'
-import { serviceStatusOptions } from '@/collections/Services'
+import { serviceStatusOptions } from '@/core/status'
 
 const enumValues = <T extends readonly { value: string }[]>(options: T) =>
   options.map((o) => o.value) as [T[number]['value'], ...T[number]['value'][]]

@@ -41,6 +41,7 @@ Password: demo2026#
 - **Scheduled Maintenance** — Plan and notify users about upcoming maintenance windows
 - **Email & SMS Notifications** — Automatic subscriber notifications via SMTP and Twilio
 - **Service Groups** — Organize services into logical groups
+- **Composable Pages** — Build the status page, incident, maintenance and history pages and your own pages from blocks, with drafts, live preview and theming
 - **Public API & Feeds** — Versioned read-only JSON API with OpenAPI reference, Atom feed and iCalendar maintenance feed
 - **Beautiful UI** — Modern, responsive status page with dark mode support
 - **Self-Hosted** — Full control over your data and infrastructure
@@ -110,7 +111,7 @@ configuration, security considerations, and Kubernetes/Helm deployment notes.
 
 | Component | Technology                                     |
 | --------- | ---------------------------------------------- |
-| Framework | [Next.js 15](https://nextjs.org/) (App Router) |
+| Framework | [Next.js 16](https://nextjs.org/) (App Router) |
 | CMS       | [Payload CMS 3.x](https://payloadcms.com/)     |
 | Database  | PostgreSQL                                     |
 | Styling   | Tailwind CSS                                   |

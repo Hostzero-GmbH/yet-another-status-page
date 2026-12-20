@@ -41,17 +41,16 @@ Services are individual components within a group.
 | Degraded Performance | 🟡 Yellow | Service is slow or partially impaired |
 | Partial Outage | 🟠 Orange | Some functionality unavailable |
 | Major Outage | 🔴 Red | Service is completely unavailable |
-| Under Maintenance | 🔵 Blue | Service is undergoing planned maintenance |
+| Maintenance | 🔵 Blue | Service is undergoing planned maintenance |
 
-### Automatic Status Updates
+### Setting the status
 
-Service status is automatically updated when:
+You set a service's status yourself. Creating or resolving an incident, or starting a
+maintenance, does not change it. The overall status in the banner is the worst status of
+any service.
 
-- An incident is created affecting the service
-- An incident is resolved
-- A maintenance window starts or ends
-
-You can also manually update the status at any time.
+You can rename the statuses under **Site Settings → Status Labels**
+(see [Pages](./pages.md#status-labels)).
 
 ## Best Practices
 

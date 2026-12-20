@@ -1,8 +1,10 @@
+import { labelDefaults } from './labels'
+
 export const maintenanceStatusOptions = [
-  { label: 'Upcoming', value: 'upcoming' },
-  { label: 'In Progress', value: 'in_progress' },
-  { label: 'Completed', value: 'completed' },
-  { label: 'Cancelled', value: 'cancelled' },
+  { label: labelDefaults.maintenance.upcoming, value: 'upcoming' },
+  { label: labelDefaults.maintenance.in_progress, value: 'in_progress' },
+  { label: labelDefaults.maintenance.completed, value: 'completed' },
+  { label: labelDefaults.maintenance.cancelled, value: 'cancelled' },
 ] as const
 
 export type MaintenanceStatus = (typeof maintenanceStatusOptions)[number]['value']

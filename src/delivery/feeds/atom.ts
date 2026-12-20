@@ -1,5 +1,5 @@
 import type { Incident, Maintenance } from '@/payload-types'
-import { incidentStatusConfig, maintenanceStatusConfig } from '@/lib/status-config'
+import { labelFor, type StatusLabels } from '@/core/labels'
 import { lexicalToHtml } from '@/lib/lexical'
 import { getServerUrl } from '@/lib/utils'
 
@@ -17,13 +17,13 @@ interface Entry {
 
 function updatesHtml(
   updates: Array<{ status: string; message: string; createdAt: string }>,
-  labels: Record<string, { label: string }>,
+  labels: Record<string, string>,
 ): string {
   return [...updates]
     .reverse()
     .map(
       (u) =>
-        `<p><strong>${esc(labels[u.status]?.label ?? u.status)}</strong> <small>${esc(u.createdAt)}</small><br>${esc(u.message).replace(/\n/g, '<br>')}</p>`,
+        `<p><strong>${esc(labelFor(labels, u.status))}</strong> <small>${esc(u.createdAt)}</small><br>${esc(u.message).replace(/\n/g, '<br>')}</p>`,
     )
     .join('')
 }
@@ -34,22 +34,22 @@ function latestUpdateAt(doc: { updates?: Array<{ createdAt: string }> | null; up
   return last && last.createdAt > doc.updatedAt ? last.createdAt : doc.updatedAt
 }
 
-export function incidentEntry(doc: Incident): Entry {
+export function incidentEntry(doc: Incident, labels: StatusLabels): Entry {
   const url = `${getServerUrl()}/i/${doc.shortId}`
-  const label = incidentStatusConfig[doc.status]?.label ?? doc.status
+  const label = labelFor(labels.incident, doc.status)
   return {
     id: url,
     title: `[${label}] ${doc.title}`,
     url,
     published: doc.createdAt,
     updated: latestUpdateAt(doc),
-    html: updatesHtml(doc.updates ?? [], incidentStatusConfig),
+    html: updatesHtml(doc.updates ?? [], labels.incident),
   }
 }
 
-export function maintenanceEntry(doc: Maintenance): Entry {
+export function maintenanceEntry(doc: Maintenance, labels: StatusLabels): Entry {
   const url = `${getServerUrl()}/m/${doc.shortId}`
-  const label = maintenanceStatusConfig[doc.status]?.label ?? doc.status
+  const label = labelFor(labels.maintenance, doc.status)
   const schedule = `<p>Scheduled: ${esc(doc.scheduledStartAt)}${doc.scheduledEndAt ? ` – ${esc(doc.scheduledEndAt)}` : ''}${doc.duration ? ` (${esc(doc.duration)})` : ''}</p>`
   return {
     id: url,
@@ -57,7 +57,7 @@ export function maintenanceEntry(doc: Maintenance): Entry {
     url,
     published: doc.createdAt,
     updated: latestUpdateAt(doc),
-    html: schedule + (lexicalToHtml(doc.description) ?? '') + updatesHtml(doc.updates ?? [], maintenanceStatusConfig),
+    html: schedule + (lexicalToHtml(doc.description) ?? '') + updatesHtml(doc.updates ?? [], labels.maintenance),
   }
 }
 

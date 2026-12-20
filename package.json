@@ -9,6 +9,8 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "lint": "eslint src/",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
     "demo:seed": "tsx scripts/seed-demo-data.ts",
@@ -22,6 +24,7 @@
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.97.0",
+    "@payloadcms/live-preview-react": "3.97.0",
     "@payloadcms/next": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",
     "@payloadcms/storage-vercel-blob": "3.97.0",
@@ -68,6 +71,7 @@
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2",
     "yaml": "^2.9.1"
   },
   "engines": {
