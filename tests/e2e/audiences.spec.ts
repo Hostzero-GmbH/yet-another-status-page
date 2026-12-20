@@ -32,12 +32,12 @@ const subscriber = (data: Record<string, unknown> = {}) =>
   create('subscribers', { type: 'email', email: `audience-${uid()}@example.test`, verified: true, active: true, ...data })
 
 /** Drafts are created just after the incident is saved, so wait for them. */
-async function draftsFor(field: 'relatedIncident' | 'relatedMaintenance', id: number, expected: number) {
+async function draftsFor(field: 'relatedIncident' | 'relatedMaintenance', id: number, expected: number, timeout = 15_000) {
   let docs: Array<Record<string, unknown>> = []
   await expect(async () => {
     docs = (await api('GET', `/notifications?where[${field}][equals]=${id}&depth=0&sort=id`)).json.docs
     expect(docs).toHaveLength(expected)
-  }).toPass({ timeout: 15_000 })
+  }).toPass({ timeout })
   return docs
 }
 
@@ -108,17 +108,21 @@ test.describe('Notification audiences', () => {
 
   test('a maintenance hands its audience to its draft too', async () => {
     const person = await subscriber()
-    const maintenance = await create('maintenances', {
-      title: `Targeted maintenance ${uid()}`,
-      scheduledStartAt: new Date(Date.now() + 86_400_000).toISOString(),
-      audience: 'selected',
-      audienceSubscribers: [person.id],
-    })
+    // Another spec deletes all maintenances when it starts. If that hits the one created
+    // here, try again with a new one.
+    await expect(async () => {
+      const maintenance = await create('maintenances', {
+        title: `Targeted maintenance ${uid()}`,
+        scheduledStartAt: new Date(Date.now() + 86_400_000).toISOString(),
+        audience: 'selected',
+        audienceSubscribers: [person.id],
+      })
 
-    const [draft] = await draftsFor('relatedMaintenance', maintenance.id, 1)
-    expect(draft.audience).toBe('selected')
-    expect(draft.audienceSubscribers).toEqual([person.id])
-    expect(draft.recipientCount).toBe(1)
+      const [draft] = await draftsFor('relatedMaintenance', maintenance.id, 1, 5_000)
+      expect(draft.audience).toBe('selected')
+      expect(draft.audienceSubscribers).toEqual([person.id])
+      expect(draft.recipientCount).toBe(1)
+    }).toPass({ timeout: 30_000 })
   })
 
   test('a chosen audience needs someone in it', async () => {
