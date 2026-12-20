@@ -23,7 +23,7 @@ async function api(method: string, path: string, body?: unknown) {
 
 async function applyTemplate(page: Page, collection: string, name: string) {
   await page.goto(`/admin/collections/${collection}/create`, { timeout: ADMIN_TIMEOUT })
-  const picker = page.locator('.field-type', { has: page.getByText('Start from a template', { exact: true }) }).first()
+  const picker = page.locator('.apply-template')
   await expect(picker).toBeVisible({ timeout: ADMIN_TIMEOUT })
   await picker.locator('.rs__control').click()
   await page.getByRole('option', { name, exact: true }).click()
@@ -65,6 +65,8 @@ test.describe('Templates', () => {
       await expect(page.locator('input[name="title"]')).toHaveValue(title)
       await expect(page.locator('textarea[name="updates.0.message"]')).toHaveValue(`Investigating ${id}`)
       await expect(page.locator('textarea[name="updates.1.message"]')).toHaveValue(`Identified ${id}`)
+      // The status shown follows the latest update in the form, before anything is saved
+      await expect(page.locator('#field-status')).toContainText('Identified')
       await expect(page.getByText(`Template Service ${id}`).first()).toBeVisible()
 
       // The form stays editable: the second incident gets its own title

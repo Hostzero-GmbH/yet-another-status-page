@@ -3,6 +3,7 @@ import { authenticatedOrTest } from '@/lib/access'
 import { audienceFields } from './fields/audience'
 import {
   incidentAffectedServicesField,
+  incidentImpactField,
   incidentTitleField,
   incidentUpdateMessageField,
   incidentUpdateStatusField,
@@ -65,6 +66,7 @@ export const IncidentTemplates = templateCollection({
   fields: [
     optional(incidentTitleField),
     incidentAffectedServicesField,
+    incidentImpactField,
     ...audienceFields({ description: 'Applying the template sets this audience on the new incident. Leave it on all subscribers to keep whatever the form has.' }),
     {
       name: 'updates',

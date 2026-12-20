@@ -1,4 +1,5 @@
 import type { Field } from 'payload'
+import { incidentImpactOptions } from '@/core/impact'
 import { incidentStatusOptions } from '@/core/incidents'
 
 /**
@@ -23,6 +24,19 @@ export const incidentAffectedServicesField: Field = {
   label: 'Affected Services',
   admin: {
     description: 'Services affected by this incident',
+  },
+}
+
+export const incidentImpactField: Field = {
+  name: 'impact',
+  type: 'select',
+  options: [...incidentImpactOptions],
+  label: 'Impact on affected services',
+  admin: {
+    isClearable: true,
+    placeholder: "Don't change service status",
+    description:
+      'Sets the status of the affected services while this incident is open. When it is resolved, each service goes back to Operational, unless another open incident still affects it. Leave empty to set service status by hand.',
   },
 }
 

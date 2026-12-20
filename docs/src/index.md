@@ -8,6 +8,7 @@ A modern, self-hosted status page built with [Payload CMS](https://payloadcms.co
 - **Scheduled maintenance** — plan and notify users about upcoming work
 - **Email & SMS notifications** — automatic subscriber alerts via SMTP and Twilio, to all subscribers or to chosen groups
 - **Service groups** — organize services into logical groups
+- **Incident impact** — an incident can set the status of its affected services and restore it on resolve
 - **Templates** — start incidents and maintenances from saved titles, services and texts
 - **Composable pages** — build the status page and your own pages from blocks, with drafts, live preview and theming
 - **Public API and feeds** — JSON API, Atom feed and a calendar feed of maintenances

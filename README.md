@@ -41,6 +41,7 @@ Password: demo2026#
 - **Scheduled Maintenance** — Plan and notify users about upcoming maintenance windows
 - **Email & SMS Notifications** — Automatic subscriber notifications via SMTP and Twilio, to all subscribers or to chosen groups
 - **Service Groups** — Organize services into logical groups
+- **Incident Impact** — An incident can set the status of its affected services and restore it on resolve
 - **Templates** — Start incidents and maintenances from saved titles, services and texts
 - **Composable Pages** — Build the status page, incident, maintenance and history pages and your own pages from blocks, with drafts, live preview and theming
 - **Public API & Feeds** — Versioned read-only JSON API with OpenAPI reference, Atom feed and iCalendar maintenance feed

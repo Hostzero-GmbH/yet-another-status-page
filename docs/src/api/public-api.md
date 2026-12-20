@@ -75,6 +75,7 @@ Incident shape:
   "status": "monitoring",
   "url": "https://your-status-page.com/i/k3j9x2ab",
   "affectedServices": [ { "slug": "api", "name": "API" } ],
+  "impact": "degraded",
   "updates": [
     { "status": "monitoring", "message": "A fix has been deployed.", "createdAt": "2026-10-03T08:40:00.000Z" },
     { "status": "investigating", "message": "We are investigating.", "createdAt": "2026-10-03T08:12:00.000Z" }
@@ -85,7 +86,7 @@ Incident shape:
 }
 ```
 
-`updates` are ordered newest first; `status` always equals the status of the newest update.
+`updates` are ordered newest first; `status` always equals the status of the newest update. `impact` is the status the incident gives its affected services while it is open (`degraded`, `partial` or `major`), or `null` if it does not set one.
 
 ### `GET /maintenances`
 

@@ -113,6 +113,7 @@ tests/
 │   ├── maintenance-status-fix.spec.ts # Schedule-driven maintenance status
 │   ├── history-page.spec.ts     # Incident history
 │   ├── pages.spec.ts            # Composable pages, theme, status labels, search indexing
+│   ├── impact.spec.ts           # Incident impact sets and restores service status
 │   ├── templates.spec.ts        # Incident and maintenance templates, through the admin form
 │   ├── audiences.spec.ts        # Subscriber groups and who a notification reaches
 │   ├── graphql.spec.ts          # GraphQL schema builds and answers

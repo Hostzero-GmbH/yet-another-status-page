@@ -55,6 +55,10 @@ export const incidentSchema = z
     status: incidentStatusSchema,
     url: z.url().describe('Permalink to the incident on the status page'),
     affectedServices: z.array(serviceRefSchema),
+    impact: z
+      .enum(['degraded', 'partial', 'major'])
+      .nullable()
+      .describe('Status the affected services have while the incident is open, or null if the incident does not set it'),
     updates: z.array(incidentUpdateSchema).describe('Newest first'),
     createdAt: dateTime,
     updatedAt: dateTime,

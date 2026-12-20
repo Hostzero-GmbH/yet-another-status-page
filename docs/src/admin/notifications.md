@@ -115,7 +115,8 @@ Configure **Title Max Length** and **Message Max Length** to control how content
 
 ## Choosing who is notified
 
-Every incident, maintenance and notification has a **Notify** setting:
+Every incident, maintenance and notification has a **Notify** setting (on incidents and
+maintenances under **More options**):
 
 - **All subscribers** (the default) sends to every active subscriber.
 - **Selected groups and subscribers** sends to the members of the
