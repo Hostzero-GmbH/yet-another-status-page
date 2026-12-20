@@ -3,6 +3,13 @@ import { incidentStatusOptions } from '@/core/incidents'
 import { resolveLabels } from '@/core/labels'
 import { createIncidentNotificationDraft, type IncidentNotificationDraft } from '@/delivery/notificationDrafts'
 import { generateShortId } from '@/lib/shortId'
+import { applyTemplateField } from './fields/applyTemplate'
+import {
+  incidentAffectedServicesField,
+  incidentTitleField,
+  incidentUpdateMessageField,
+  incidentUpdateStatusField,
+} from './fields/incident'
 import { standardAccess } from '@/lib/access'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
 
@@ -15,15 +22,8 @@ export const Incidents: CollectionConfig = {
   },
   access: standardAccess,
   fields: [
-    {
-      name: 'title',
-      type: 'text',
-      required: true,
-      label: 'Incident Title',
-      admin: {
-        description: 'A brief description of the incident (e.g., "API Gateway Latency Issues")',
-      },
-    },
+    applyTemplateField,
+    incidentTitleField,
     {
       name: 'shortId',
       type: 'text',
@@ -61,16 +61,7 @@ export const Incidents: CollectionConfig = {
         readOnly: true,
       }),
     },
-    {
-      name: 'affectedServices',
-      type: 'relationship',
-      relationTo: 'services',
-      hasMany: true,
-      label: 'Affected Services',
-      admin: {
-        description: 'Services affected by this incident',
-      },
-    },
+    incidentAffectedServicesField,
     {
       name: 'updates',
       type: 'array',
@@ -81,23 +72,8 @@ export const Incidents: CollectionConfig = {
         description: 'Timeline of updates for this incident. At least one update is required.',
       },
       fields: [
-        {
-          name: 'status',
-          type: 'select',
-          required: true,
-          options: [...incidentStatusOptions],
-          admin: {
-            description: 'Status at the time of this update',
-          },
-        },
-        {
-          name: 'message',
-          type: 'textarea',
-          required: true,
-          admin: {
-            description: 'Update message',
-          },
-        },
+        incidentUpdateStatusField,
+        incidentUpdateMessageField,
         {
           name: 'createdAt',
           type: 'date',

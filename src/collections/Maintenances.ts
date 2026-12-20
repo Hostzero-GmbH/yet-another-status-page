@@ -3,6 +3,14 @@ import { resolveLabels } from '@/core/labels'
 import { maintenanceStatusOptions, resolveScheduledStatus, type MaintenanceStatus } from '@/core/maintenances'
 import { createMaintenanceNotificationDraft, type MaintenanceNotificationDraft } from '@/delivery/notificationDrafts'
 import { generateShortId } from '@/lib/shortId'
+import { applyTemplateField } from './fields/applyTemplate'
+import {
+  maintenanceAffectedServicesField,
+  maintenanceDescriptionField,
+  maintenanceDurationField,
+  maintenanceScheduleFlagsRow,
+  maintenanceTitleField,
+} from './fields/maintenance'
 import { standardAccess } from '@/lib/access'
 import { formatNotificationDateTime, resolveDateTimeConfig } from '@/lib/datetime'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
@@ -54,15 +62,8 @@ export const Maintenances: CollectionConfig = {
   },
   access: standardAccess,
   fields: [
-    {
-      name: 'title',
-      type: 'text',
-      required: true,
-      label: 'Maintenance Title',
-      admin: {
-        description: 'A brief description of the maintenance (e.g., "Database Migration")',
-      },
-    },
+    applyTemplateField,
+    maintenanceTitleField,
     {
       name: 'shortId',
       type: 'text',
@@ -97,25 +98,8 @@ export const Maintenances: CollectionConfig = {
         readOnly: true,
       }),
     },
-    {
-      name: 'description',
-      type: 'richText',
-      label: 'Description',
-      admin: {
-        description: 'Detailed description of the maintenance work',
-      },
-      // Uses global editor config with FixedToolbarFeature
-    },
-    {
-      name: 'affectedServices',
-      type: 'relationship',
-      relationTo: 'services',
-      hasMany: true,
-      label: 'Affected Services',
-      admin: {
-        description: 'Services that will be affected by this maintenance',
-      },
-    },
+    maintenanceDescriptionField,
+    maintenanceAffectedServicesField,
     {
       name: 'scheduledStartAt',
       type: 'date',
@@ -133,14 +117,7 @@ export const Maintenances: CollectionConfig = {
         description: 'When the maintenance is expected to end',
       }),
     },
-    {
-      name: 'duration',
-      type: 'text',
-      label: 'Duration',
-      admin: {
-        description: 'Human-readable duration (e.g., "~2 hours")',
-      },
-    },
+    maintenanceDurationField,
     {
       name: 'status',
       type: 'select',
@@ -154,31 +131,7 @@ export const Maintenances: CollectionConfig = {
         readOnly: true,
       },
     },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'autoStartOnSchedule',
-          type: 'checkbox',
-          defaultValue: true,
-          label: 'Auto-start on schedule',
-          admin: {
-            description: 'Automatically set to "In Progress" when start time is reached',
-            width: '50%',
-          },
-        },
-        {
-          name: 'autoCompleteOnSchedule',
-          type: 'checkbox',
-          defaultValue: true,
-          label: 'Auto-complete on schedule',
-          admin: {
-            description: 'Automatically set to "Completed" when end time is reached',
-            width: '50%',
-          },
-        },
-      ],
-    },
+    maintenanceScheduleFlagsRow,
     {
       name: 'updates',
       type: 'array',

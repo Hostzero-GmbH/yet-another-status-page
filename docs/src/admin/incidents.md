@@ -60,6 +60,22 @@ A new notification draft is automatically created for each update.
 4. Set the affected services back to "Operational"
 5. Review and send the final notification
 
+## Templates
+
+If you write the same kind of incident again and again, save it as a template under
+**Status → Incident Templates**. A template has a name and any of these: a title, affected
+services, and updates with a status and a message. Every field except the name is optional.
+
+To use one, start a new incident, pick the template under **Start from a template** and
+click **Apply template**. The form is filled in and nothing is saved yet, so you can still
+change every field. Fields that the template leaves empty keep what you had typed.
+
+The updates of the new incident are dated at the moment you apply the template. The picker
+only appears on a new incident. An existing incident is changed through its updates.
+
+Templates are for editors. Visitors cannot read them, and they are not part of the public
+API.
+
 ## Incident Permalinks
 
 Each incident gets a unique short ID (e.g., `abc123`) that creates a permanent link:
