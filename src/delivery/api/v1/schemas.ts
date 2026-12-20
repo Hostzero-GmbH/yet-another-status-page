@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { incidentStatusOptions } from '@/collections/Incidents'
-import { maintenanceStatusOptions } from '@/collections/Maintenances'
+import { incidentStatusOptions } from '@/core/incidents'
+import { maintenanceStatusOptions } from '@/core/maintenances'
 import { serviceStatusOptions } from '@/collections/Services'
 
 const enumValues = <T extends readonly { value: string }[]>(options: T) =>

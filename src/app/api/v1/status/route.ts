@@ -1,12 +1,12 @@
 import { getSettings } from '@/lib/payload'
-import { computeOverallStatus } from '@/lib/status-data'
-import { findIncidents, findMaintenances, findServicesAndGroups } from '@/lib/api/v1/queries'
-import { serializeIncident, serializeMaintenance, serializeServiceGroups } from '@/lib/api/v1/serializers'
-import { handle, json } from '@/lib/api/v1/respond'
-import type { PublicStatus } from '@/lib/api/v1/schemas'
+import { computeOverallStatus } from '@/core/status'
+import { findIncidents, findMaintenances, findServicesAndGroups } from '@/delivery/api/v1/queries'
+import { serializeIncident, serializeMaintenance, serializeServiceGroups } from '@/delivery/api/v1/serializers'
+import { handle, json } from '@/delivery/api/v1/respond'
+import type { PublicStatus } from '@/delivery/api/v1/schemas'
 
 export const dynamic = 'force-dynamic'
-export { OPTIONS } from '@/lib/api/v1/respond'
+export { OPTIONS } from '@/delivery/api/v1/respond'
 
 export const GET = handle(async (request) => {
   const [settings, { groups, services }, incidents, maintenances] = await Promise.all([

@@ -1,6 +1,6 @@
 import type { BasePayload } from 'payload'
-import { sendBulkEmails, generateEmailHtml } from '@/lib/email'
-import { sendBulkSms, formatSmsMessage } from '@/lib/sms'
+import { sendBulkEmails, generateEmailHtml } from '@/delivery/email'
+import { sendBulkSms, formatSmsMessage } from '@/delivery/sms'
 import { getServerUrl } from '@/lib/utils'
 import type { Setting, EmailSetting, SmsSetting, Subscriber, Media } from '@/payload-types'
 

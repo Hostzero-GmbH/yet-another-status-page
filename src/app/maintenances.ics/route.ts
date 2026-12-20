@@ -1,7 +1,7 @@
 import { getCachedPayload, getSettings } from '@/lib/payload'
-import { ACTIVE_MAINTENANCE_WHERE } from '@/lib/api/v1/queries'
-import { renderIcs } from '@/lib/feeds/ical'
-import { handle, text } from '@/lib/api/v1/respond'
+import { ACTIVE_MAINTENANCE_WHERE } from '@/delivery/api/v1/queries'
+import { renderIcs } from '@/delivery/feeds/ical'
+import { handle, text } from '@/delivery/api/v1/respond'
 
 export const dynamic = 'force-dynamic'
 

@@ -30,7 +30,7 @@ import {
 import { EmailSettings, Settings, SmsSettings } from '@/globals'
 
 // Tasks
-import { sendNotificationFromCollectionHandler } from '@/tasks/sendNotificationFromCollection'
+import { sendNotificationFromCollectionHandler } from '@/delivery/sendNotification'
 
 // Migrations
 import { migrations } from '@/migrations'

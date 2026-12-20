@@ -1,7 +1,7 @@
 import type { Incident, Maintenance, Service, ServiceGroup } from '@/payload-types'
 import { lexicalToHtml, lexicalToText } from '@/lib/lexical'
 import { getServerUrl } from '@/lib/utils'
-import { computeOverallStatus } from '@/lib/status-data'
+import { computeOverallStatus } from '@/core/status'
 import type { PublicIncident, PublicMaintenance, PublicService, PublicServiceGroup } from './schemas'
 
 type Populated<T> = Exclude<T, number>

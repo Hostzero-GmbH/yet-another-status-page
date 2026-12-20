@@ -1,9 +1,9 @@
 import { getSettings } from '@/lib/payload'
-import { buildOpenApiDocument } from '@/lib/api/v1/openapi'
-import { handle, json } from '@/lib/api/v1/respond'
+import { buildOpenApiDocument } from '@/delivery/api/v1/openapi'
+import { handle, json } from '@/delivery/api/v1/respond'
 
 export const dynamic = 'force-dynamic'
-export { OPTIONS } from '@/lib/api/v1/respond'
+export { OPTIONS } from '@/delivery/api/v1/respond'
 
 export const GET = handle(async (request) => {
   const settings = await getSettings()

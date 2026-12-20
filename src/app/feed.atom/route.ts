@@ -1,6 +1,6 @@
 import { getCachedPayload, getSettings } from '@/lib/payload'
-import { incidentEntry, maintenanceEntry, renderAtom } from '@/lib/feeds/atom'
-import { handle, text } from '@/lib/api/v1/respond'
+import { incidentEntry, maintenanceEntry, renderAtom } from '@/delivery/feeds/atom'
+import { handle, text } from '@/delivery/api/v1/respond'
 
 export const dynamic = 'force-dynamic'
 
