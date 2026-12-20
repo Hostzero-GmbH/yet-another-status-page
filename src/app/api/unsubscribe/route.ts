@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { canUnsubscribe } from '@/delivery/unsubscribe'
+import { unsubscribeByToken } from '@/delivery/unsubscribeByToken'
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,61 +10,23 @@ export async function POST(request: NextRequest) {
 
     const { token } = body
 
-    if (!token) {
+    if (!token || typeof token !== 'string') {
       return NextResponse.json(
         { error: 'Missing unsubscribe token' },
         { status: 400 }
       )
     }
 
-    // Find subscriber by token
-    const result = await payload.find({
-      collection: 'subscribers',
-      where: {
-        unsubscribeToken: {
-          equals: token,
-        },
-      },
-      limit: 1,
-    })
-
-    const subscriber = result.docs[0]
-
-    if (!subscriber) {
-      return NextResponse.json(
-        { error: 'Invalid unsubscribe token' },
-        { status: 404 }
-      )
+    switch (await unsubscribeByToken(payload, token)) {
+      case 'not-found':
+        return NextResponse.json({ error: 'Invalid unsubscribe token' }, { status: 404 })
+      case 'managed':
+        return NextResponse.json({ error: 'This subscription is managed by an administrator' }, { status: 403 })
+      case 'already-unsubscribed':
+        return NextResponse.json({ success: true, message: 'Already unsubscribed' })
+      default:
+        return NextResponse.json({ success: true, message: 'Successfully unsubscribed' })
     }
-
-    const emailSettings = await payload.findGlobal({ slug: 'email-settings' })
-    if (!canUnsubscribe(subscriber, emailSettings)) {
-      return NextResponse.json(
-        { error: 'This subscription is managed by an administrator' },
-        { status: 403 }
-      )
-    }
-
-    if (!subscriber.active) {
-      return NextResponse.json({
-        success: true,
-        message: 'Already unsubscribed',
-      })
-    }
-
-    // Deactivate the subscriber
-    await payload.update({
-      collection: 'subscribers',
-      id: subscriber.id,
-      data: {
-        active: false,
-      },
-    })
-
-    return NextResponse.json({
-      success: true,
-      message: 'Successfully unsubscribed',
-    })
   } catch (error) {
     console.error('Error processing unsubscribe:', error)
     return NextResponse.json(

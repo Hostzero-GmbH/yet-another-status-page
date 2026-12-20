@@ -1,7 +1,7 @@
 import type { BasePayload } from 'payload'
 import { sendBulkEmails, generateEmailHtml } from '@/delivery/email'
 import { sendBulkSms, formatSmsMessage } from '@/delivery/sms'
-import { unsubscribeUrlFor } from '@/delivery/unsubscribe'
+import { oneClickUnsubscribeUrlFor, unsubscribeUrlFor } from '@/delivery/unsubscribe'
 import { getServerUrl } from '@/lib/utils'
 import type { Setting, EmailSetting, SmsSetting, Subscriber, Media } from '@/payload-types'
 
@@ -122,7 +122,7 @@ export async function sendNotificationFromCollectionHandler({ input, req }: Task
           to: subscriber.email!,
           subject: subject || `[${siteName}] Status Update`,
           html,
-          unsubscribeUrl,
+          oneClickUnsubscribeUrl: oneClickUnsubscribeUrlFor(subscriber, emailSettings, siteUrl),
         }
       })
 

@@ -72,6 +72,11 @@ When clicked:
 
 The unsubscribe link is unique per subscriber and doesn't expire.
 
+Mail clients such as Gmail can show their own unsubscribe button. It uses a second address
+from the email headers, `/api/unsubscribe/{token}`, which ends the subscription on a POST
+without the confirmation step. Opening that address in a browser leads to the confirmation
+page.
+
 ### Turning the unsubscribe link off
 
 If a subscriber is a distribution list, anyone on that list could unsubscribe the whole

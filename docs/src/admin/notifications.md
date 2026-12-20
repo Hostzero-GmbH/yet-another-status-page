@@ -64,8 +64,11 @@ Email notifications include:
 
 Emails with an unsubscribe link also include:
 
-- `List-Unsubscribe` header for one-click unsubscribe
+- `List-Unsubscribe` header with the subscriber's one-click address, `/api/unsubscribe/{token}`
 - `List-Unsubscribe-Post` header for RFC 8058 compliance
+
+Mail clients that show their own unsubscribe button send a POST to that address, which ends
+the subscription without a further step.
 
 ### Configuration
 

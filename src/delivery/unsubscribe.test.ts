@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { generateEmailHtml } from './email'
-import { canUnsubscribe, unsubscribeUrlFor } from './unsubscribe'
+import { canUnsubscribe, oneClickUnsubscribeUrlFor, unsubscribeHeaders, unsubscribeUrlFor } from './unsubscribe'
 
 const site = 'https://status.example.com'
 
@@ -32,6 +32,23 @@ describe('unsubscribeUrlFor', () => {
 
   it('gives no link without a token, instead of one that leads nowhere', () => {
     expect(unsubscribeUrlFor({}, {}, site)).toBeUndefined()
+  })
+})
+
+describe('one-click unsubscribe', () => {
+  it('points the header at the address that takes a POST, not at the confirmation page', () => {
+    const url = oneClickUnsubscribeUrlFor({ unsubscribeToken: 'abc' }, {}, site)
+    expect(url).toBe(`${site}/api/unsubscribe/abc`)
+    expect(unsubscribeHeaders(url)).toEqual({
+      'List-Unsubscribe': `<${site}/api/unsubscribe/abc>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    })
+  })
+
+  it('sends no headers when unsubscribing is off', () => {
+    expect(oneClickUnsubscribeUrlFor({ unsubscribeToken: 'abc', allowUnsubscribe: false }, {}, site)).toBeUndefined()
+    expect(oneClickUnsubscribeUrlFor({ unsubscribeToken: 'abc' }, { unsubscribeLinks: false }, site)).toBeUndefined()
+    expect(unsubscribeHeaders(undefined)).toEqual({})
   })
 })
 

@@ -1,12 +1,14 @@
 import nodemailer from 'nodemailer'
 import type { EmailSetting } from '@/payload-types'
+import { unsubscribeHeaders } from './unsubscribe'
 
 interface EmailOptions {
   to: string
   subject: string
   html: string
   text?: string
-  unsubscribeUrl?: string
+  /** Goes into the List-Unsubscribe header; must unsubscribe on a POST */
+  oneClickUnsubscribeUrl?: string
 }
 
 interface EmailResult {
@@ -48,13 +50,7 @@ export async function sendEmail(
     const fromName = emailSettings.smtpFromName || 'Status Page'
     const from = `"${fromName}" <${emailSettings.smtpFromAddress}>`
 
-    const headers: Record<string, string> = {}
-    
-    // Add unsubscribe headers for better deliverability
-    if (options.unsubscribeUrl) {
-      headers['List-Unsubscribe'] = `<${options.unsubscribeUrl}>`
-      headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'
-    }
+    const headers = unsubscribeHeaders(options.oneClickUnsubscribeUrl)
 
     const result = await transporter.sendMail({
       from,
