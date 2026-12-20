@@ -50,6 +50,8 @@ const note = (name: string, text: string): Field => ({
 
 const StatusBanner: Block = {
   slug: 'statusBanner',
+  // A block called "services" would otherwise share its GraphQL type name with the collection
+  graphQL: { singularName: 'StatusBannerBlock' },
   labels: { singular: 'Status Banner', plural: 'Status Banners' },
   admin: { images: preview('statusBanner'), group: 'Status' },
   fields: [
@@ -94,6 +96,7 @@ const StatusBanner: Block = {
 
 const ServicesBlock: Block = {
   slug: 'services',
+  graphQL: { singularName: 'ServicesBlock' },
   labels: { singular: 'Services', plural: 'Services' },
   admin: { images: preview('services'), group: 'Status' },
   fields: [
@@ -122,6 +125,7 @@ const ServicesBlock: Block = {
 
 const Legend: Block = {
   slug: 'legend',
+  graphQL: { singularName: 'LegendBlock' },
   labels: { singular: 'Status Legend', plural: 'Status Legends' },
   admin: { images: preview('legend'), group: 'Status' },
   fields: [note('about', 'Explains the status icons. Nothing to configure.')],
@@ -129,6 +133,7 @@ const Legend: Block = {
 
 const MaintenancesBlock: Block = {
   slug: 'maintenances',
+  graphQL: { singularName: 'MaintenancesBlock' },
   labels: { singular: 'Scheduled Maintenance', plural: 'Scheduled Maintenance' },
   admin: { images: preview('maintenances'), group: 'Status' },
   fields: [
@@ -146,6 +151,7 @@ const MaintenancesBlock: Block = {
 
 const IncidentHistory: Block = {
   slug: 'incidentHistory',
+  graphQL: { singularName: 'IncidentHistoryBlock' },
   labels: { singular: 'Recent Incidents', plural: 'Recent Incidents' },
   admin: { images: preview('incidentHistory'), group: 'Status' },
   fields: [
@@ -164,6 +170,7 @@ const IncidentHistory: Block = {
 
 const RichTextBlock: Block = {
   slug: 'richText',
+  graphQL: { singularName: 'RichTextBlock' },
   labels: { singular: 'Text', plural: 'Texts' },
   admin: { images: preview('richText'), group: 'Content' },
   fields: [{ name: 'content', type: 'richText', required: true }],
@@ -171,6 +178,7 @@ const RichTextBlock: Block = {
 
 const SubscribeBlock: Block = {
   slug: 'subscribe',
+  graphQL: { singularName: 'SubscribeBlock' },
   labels: { singular: 'Subscribe', plural: 'Subscribe' },
   admin: { images: preview('subscribe'), group: 'Content' },
   fields: [
@@ -185,6 +193,7 @@ const SubscribeBlock: Block = {
 
 const BackLink: Block = {
   slug: 'backLink',
+  graphQL: { singularName: 'BackLinkBlock' },
   labels: { singular: 'Back Link', plural: 'Back Links' },
   admin: { images: preview('backLink'), group: 'Content' },
   fields: [
@@ -195,6 +204,7 @@ const BackLink: Block = {
 
 const IncidentSummary: Block = {
   slug: 'incidentSummary',
+  graphQL: { singularName: 'IncidentSummaryBlock' },
   labels: { singular: 'Incident Summary', plural: 'Incident Summaries' },
   admin: { images: preview('incidentSummary'), group: 'Incident' },
   fields: [
@@ -204,6 +214,7 @@ const IncidentSummary: Block = {
 
 const IncidentUpdates: Block = {
   slug: 'incidentUpdates',
+  graphQL: { singularName: 'IncidentUpdatesBlock' },
   labels: { singular: 'Incident Updates', plural: 'Incident Updates' },
   admin: { images: preview('incidentUpdates'), group: 'Incident' },
   fields: [{ name: 'heading', type: 'text', defaultValue: 'Updates' }],
@@ -211,6 +222,7 @@ const IncidentUpdates: Block = {
 
 const MaintenanceSummary: Block = {
   slug: 'maintenanceSummary',
+  graphQL: { singularName: 'MaintenanceSummaryBlock' },
   labels: { singular: 'Maintenance Summary', plural: 'Maintenance Summaries' },
   admin: { images: preview('maintenanceSummary'), group: 'Maintenance' },
   fields: [
@@ -223,6 +235,7 @@ const MaintenanceSummary: Block = {
 
 const MaintenanceUpdates: Block = {
   slug: 'maintenanceUpdates',
+  graphQL: { singularName: 'MaintenanceUpdatesBlock' },
   labels: { singular: 'Maintenance Updates', plural: 'Maintenance Updates' },
   admin: { images: preview('maintenanceUpdates'), group: 'Maintenance' },
   fields: [{ name: 'heading', type: 'text', defaultValue: 'Updates' }],
@@ -230,6 +243,7 @@ const MaintenanceUpdates: Block = {
 
 const HistoryWeek: Block = {
   slug: 'historyWeek',
+  graphQL: { singularName: 'HistoryWeekBlock' },
   labels: { singular: 'Week of Incidents', plural: 'Weeks of Incidents' },
   admin: { images: preview('historyWeek'), group: 'History' },
   fields: [{ name: 'heading', type: 'text', defaultValue: 'Incident History' }],
