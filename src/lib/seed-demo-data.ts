@@ -276,6 +276,7 @@ export async function seedDemoData(payload: Payload) {
         title: 'Authentication Service Degraded Performance',
         status: 'identified',
         affectedServices: affectedServicesAuth,
+        impact: 'degraded',
         updates: [
           {
             status: 'investigating',

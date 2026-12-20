@@ -3,12 +3,14 @@ import { incidentStatusOptions } from '@/core/incidents'
 import { resolveLabels } from '@/core/labels'
 import { createIncidentNotificationDraft, type IncidentNotificationDraft } from '@/delivery/notificationDrafts'
 import { generateShortId } from '@/lib/shortId'
+import { syncServiceStatus } from './hooks/syncServiceStatus'
 import { applyTemplateField } from './fields/applyTemplate'
 import { audienceFields } from './fields/audience'
 import { authenticatedOrTestField } from '@/lib/access'
 import { resolveAudience } from '@/delivery/recipients'
 import {
   incidentAffectedServicesField,
+  incidentImpactField,
   incidentTitleField,
   incidentUpdateMessageField,
   incidentUpdateStatusField,
@@ -65,6 +67,7 @@ export const Incidents: CollectionConfig = {
       }),
     },
     incidentAffectedServicesField,
+    incidentImpactField,
     ...audienceFields({ description: 'Who gets the notifications for this incident. Each notification draft starts with this audience and can still be changed there.', read: authenticatedOrTestField }),
     {
       name: 'updates',
@@ -91,6 +94,12 @@ export const Incidents: CollectionConfig = {
     },
   ],
   hooks: {
+    afterDelete: [
+      async ({ doc, req }) => {
+        await syncServiceStatus(req, doc, null)
+        return doc
+      },
+    ],
     beforeChange: [
       ({ data, operation }) => {
         data = data || {}
@@ -118,6 +127,10 @@ export const Incidents: CollectionConfig = {
       },
     ],
     afterChange: [
+      async ({ doc, previousDoc, req }) => {
+        await syncServiceStatus(req, previousDoc, doc)
+        return doc
+      },
       async ({ doc, operation, previousDoc, req }) => {
         // Skip if triggered by our own update to prevent loops
         if (req.context?.skipNotificationCreation) {

@@ -25,6 +25,7 @@ export function serializeIncident(doc: Incident): PublicIncident {
     status: doc.status,
     url: `${getServerUrl()}/i/${shortId}`,
     affectedServices: serviceRefs(doc.affectedServices),
+    impact: doc.impact ?? null,
     updates: newestFirst(doc.updates).map((u) => ({
       status: u.status,
       message: u.message,

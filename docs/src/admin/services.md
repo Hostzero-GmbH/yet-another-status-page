@@ -45,8 +45,10 @@ Services are individual components within a group.
 
 ### Setting the status
 
-You set a service's status yourself. Creating or resolving an incident, or starting a
-maintenance, does not change it. The overall status in the banner is the worst status of
+You can set a service's status yourself, or let an incident do it: an incident with an
+**Impact on affected services** sets the status while it is open and returns the service to
+Operational when it is resolved (see [Incidents](./incidents.md#service-status)). Incidents
+without an impact and maintenances do not change it. The overall status in the banner is the worst status of
 any service.
 
 You can rename the statuses under **Site Settings → Status Labels**

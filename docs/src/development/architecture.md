@@ -63,6 +63,11 @@ same split.
 
 Collections hold the Payload schema. Their hooks call into `core/` and `delivery/`.
 
+Incident impact follows the same split. `src/core/impact.ts` holds the rule (a service shows
+the worst impact of the open incidents that affect it) and decides which services an
+incident change concerns. `src/collections/hooks/syncServiceStatus.ts` applies it after an
+incident is saved or deleted.
+
 Templates follow the same split. `src/core/templates.ts` decides which fields a template
 fills in and how (no row ids, fresh dates, never a status). The collections in
 `src/collections/Templates.ts` share their field definitions with incidents and

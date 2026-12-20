@@ -9,6 +9,7 @@ Incidents represent unplanned service disruptions or issues affecting your infra
 3. Fill in the incident details:
    - **Title** - Brief description (e.g., "API Gateway Latency Issues")
    - **Affected Services** - Select impacted services
+   - **Impact on affected services** - Optional. Sets the status of those services (see [Service status](#service-status))
    - **Notify** - All subscribers, or selected groups and subscribers (see [Choosing who is notified](notifications.md#choosing-who-is-notified))
    - **Updates** - Add the first update with its status and a message
 4. Click **Save**
@@ -61,11 +62,29 @@ A new notification draft is automatically created for each update.
 4. Set the affected services back to "Operational"
 5. Review and send the final notification
 
+## Service status
+
+An incident can set the status of its affected services for you. Choose an **Impact on
+affected services** (Degraded Performance, Partial Outage or Major Outage) and save:
+
+- While the incident is open, every affected service shows that status.
+- When you post a "Resolved" update, each service goes back to Operational, unless another
+  open incident still affects it. In that case it shows the worst impact that is left.
+- Changing the impact or the affected services of an open incident, or deleting it, is
+  applied on save in the same way.
+
+If you leave the impact empty, the incident does not touch any service, and you set
+service status by hand as before.
+
+An incident with an impact owns the status of its services while it is open. A status you
+set by hand on such a service in the meantime is replaced when the incident changes or is
+resolved.
+
 ## Templates
 
 If you write the same kind of incident again and again, save it as a template under
 **Status → Incident Templates**. A template has a name and any of these: a title, affected
-services, an audience under **Notify**, and updates with a status and a message. Every field except the name is optional.
+services, an impact, an audience under **Notify**, and updates with a status and a message. Every field except the name is optional.
 
 To use one, start a new incident, pick the template under **Start from a template** and
 click **Apply template**. The form is filled in and nothing is saved yet, so you can still

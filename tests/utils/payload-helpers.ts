@@ -132,6 +132,7 @@ export async function createIncident(data: {
     createdAt?: string
   }>
   affectedServices?: number[]
+  impact?: 'degraded' | 'partial' | 'major'
   createdAt?: string
 }): Promise<Incident> {
   const payload: Record<string, unknown> = {
@@ -142,6 +143,7 @@ export async function createIncident(data: {
     })),
     affectedServices: data.affectedServices || [],
   }
+  if (data.impact) payload.impact = data.impact
   
   // Allow overriding createdAt for testing historical incidents
   if (data.createdAt) {

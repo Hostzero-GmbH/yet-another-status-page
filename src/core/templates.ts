@@ -7,7 +7,7 @@
 export const templateTargets = {
   incidents: {
     templates: 'incident-templates',
-    fields: ['title', 'affectedServices', 'audience', 'audienceGroups', 'audienceSubscribers', 'updates'],
+    fields: ['title', 'affectedServices', 'impact', 'audience', 'audienceGroups', 'audienceSubscribers', 'updates'],
   },
   maintenances: {
     templates: 'maintenance-templates',

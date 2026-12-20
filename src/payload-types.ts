@@ -230,6 +230,10 @@ export interface Incident {
    */
   affectedServices?: (number | Service)[] | null;
   /**
+   * Sets the status of the affected services while this incident is open. When it is resolved, each service goes back to Operational, unless another open incident still affects it. Leave empty to set service status by hand.
+   */
+  impact?: ('degraded' | 'partial' | 'major') | null;
+  /**
    * Who gets the notifications for this incident. Each notification draft starts with this audience and can still be changed there.
    */
   audience?: ('all' | 'selected') | null;
@@ -455,6 +459,10 @@ export interface IncidentTemplate {
    * Services affected by this incident
    */
   affectedServices?: (number | Service)[] | null;
+  /**
+   * Sets the status of the affected services while this incident is open. When it is resolved, each service goes back to Operational, unless another open incident still affects it. Leave empty to set service status by hand.
+   */
+  impact?: ('degraded' | 'partial' | 'major') | null;
   /**
    * Applying the template sets this audience on the new incident. Leave it on all subscribers to keep whatever the form has.
    */
@@ -1052,6 +1060,7 @@ export interface IncidentsSelect<T extends boolean = true> {
   status?: T;
   resolvedAt?: T;
   affectedServices?: T;
+  impact?: T;
   audience?: T;
   audienceGroups?: T;
   audienceSubscribers?: T;
@@ -1105,6 +1114,7 @@ export interface IncidentTemplatesSelect<T extends boolean = true> {
   name?: T;
   title?: T;
   affectedServices?: T;
+  impact?: T;
   audience?: T;
   audienceGroups?: T;
   audienceSubscribers?: T;

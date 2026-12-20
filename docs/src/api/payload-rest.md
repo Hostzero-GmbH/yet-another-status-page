@@ -50,11 +50,14 @@ curl -X POST https://your-status-page.com/api/incidents \
   -d '{
     "title": "Elevated error rates",
     "affectedServices": [1],
+    "impact": "degraded",
     "updates": [
       { "status": "investigating", "message": "We are investigating elevated error rates." }
     ]
   }'
 ```
+
+`impact` is optional (`degraded`, `partial` or `major`). With it, the incident sets the status of the affected services while it is open and returns them to `operational` when it is resolved, so monitoring does not need a second request to the service. See [Service status](../admin/incidents.md#service-status).
 
 Post an update to an existing incident (the `updates` array is replaced, so send the full list):
 
