@@ -114,6 +114,7 @@ tests/
 │   ├── history-page.spec.ts     # Incident history
 │   ├── pages.spec.ts            # Composable pages, theme, status labels, search indexing
 │   ├── templates.spec.ts        # Incident and maintenance templates, through the admin form
+│   ├── audiences.spec.ts        # Subscriber groups and who a notification reaches
 │   ├── graphql.spec.ts          # GraphQL schema builds and answers
 │   ├── subscribe.spec.ts        # Subscription flows
 │   ├── unsubscribe.spec.ts      # Unsubscribe link, also when it is turned off

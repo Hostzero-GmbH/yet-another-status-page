@@ -1,4 +1,4 @@
-import type { Access } from 'payload'
+import type { Access, FieldAccess } from 'payload'
 
 /**
  * Access control helpers
@@ -31,6 +31,11 @@ export const authenticatedOrTestWrite: Access = ({ req: { user } }) => {
  * or everyone in test mode. Use for data that must not be public.
  */
 export const authenticatedOrTest: Access = authenticatedOrTestWrite
+
+/**
+ * The same for a single field: hides editor-only fields of an otherwise public document.
+ */
+export const authenticatedOrTestField: FieldAccess = ({ req: { user } }) => isTestMode() || !!user
 
 /**
  * For collections with drafts: visitors get published documents only, editors (and test

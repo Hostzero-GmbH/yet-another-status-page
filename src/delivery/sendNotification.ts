@@ -1,6 +1,7 @@
 import type { BasePayload } from 'payload'
 import { sendBulkEmails, generateEmailHtml } from '@/delivery/email'
 import { sendBulkSms, formatSmsMessage } from '@/delivery/sms'
+import { recipientsWhere } from '@/delivery/recipients'
 import { oneClickUnsubscribeUrlFor, unsubscribeUrlFor } from '@/delivery/unsubscribe'
 import { getServerUrl } from '@/lib/utils'
 import type { Setting, EmailSetting, SmsSetting, Subscriber, Media } from '@/payload-types'
@@ -48,6 +49,9 @@ export async function sendNotificationFromCollectionHandler({ input, req }: Task
     slug: 'sms-settings',
   }) as SmsSetting
 
+  // The audience is read when sending, so it is the one the editor last saved
+  const audience = await payload.findByID({ collection: 'notifications', id: notificationId, depth: 0 })
+
   const siteUrl = getServerUrl()
   const siteName = settings.siteName || 'Status Page'
   
@@ -61,6 +65,8 @@ export async function sendNotificationFromCollectionHandler({ input, req }: Task
   
   const fetchSubscribers = async (type: 'email' | 'sms'): Promise<Subscriber[]> => {
     const subscribers: Subscriber[] = []
+    const where = recipientsWhere(audience, type)
+    if (!where) return subscribers
     let page = 1
     let hasMore = true
     const pageSize = 500
@@ -68,10 +74,7 @@ export async function sendNotificationFromCollectionHandler({ input, req }: Task
     while (hasMore) {
       const result = await payload.find({
         collection: 'subscribers',
-        where: {
-          active: { equals: true },
-          type: { equals: type },
-        },
+        where,
         limit: pageSize,
         page,
       })

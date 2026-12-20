@@ -39,7 +39,7 @@ Password: demo2026#
 
 - **Incident Management** — Track and communicate service disruptions with timeline updates
 - **Scheduled Maintenance** — Plan and notify users about upcoming maintenance windows
-- **Email & SMS Notifications** — Automatic subscriber notifications via SMTP and Twilio
+- **Email & SMS Notifications** — Automatic subscriber notifications via SMTP and Twilio, to all subscribers or to chosen groups
 - **Service Groups** — Organize services into logical groups
 - **Templates** — Start incidents and maintenances from saved titles, services and texts
 - **Composable Pages** — Build the status page, incident, maintenance and history pages and your own pages from blocks, with drafts, live preview and theming

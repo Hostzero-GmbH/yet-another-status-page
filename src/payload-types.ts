@@ -76,6 +76,7 @@ export interface Config {
     pages: Page;
     notifications: Notification;
     subscribers: Subscriber;
+    'subscriber-groups': SubscriberGroup;
     users: User;
     media: Media;
     'payload-kv': PayloadKv;
@@ -84,7 +85,11 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    'subscriber-groups': {
+      members: 'subscribers';
+    };
+  };
   collectionsSelect: {
     'service-groups': ServiceGroupsSelect<false> | ServiceGroupsSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
@@ -95,6 +100,7 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    'subscriber-groups': SubscriberGroupsSelect<false> | SubscriberGroupsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -224,6 +230,18 @@ export interface Incident {
    */
   affectedServices?: (number | Service)[] | null;
   /**
+   * Who gets the notifications for this incident. Each notification draft starts with this audience and can still be changed there.
+   */
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every active subscriber in these groups is notified
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * Notified in addition to the groups. A subscriber who is also in a chosen group gets one message.
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
+  /**
    * Timeline of updates for this incident. At least one update is required.
    */
   updates: {
@@ -241,6 +259,76 @@ export interface Incident {
     createdAt: string;
     id?: string | null;
   }[];
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Groups let you send a notification to some subscribers instead of all of them. Put subscribers into groups on the subscriber, then choose the groups under "Notify" on an incident, a maintenance or a notification.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscriber-groups".
+ */
+export interface SubscriberGroup {
+  id: number;
+  name: string;
+  /**
+   * Shown to editors only
+   */
+  description?: string | null;
+  members?: {
+    docs?: (number | Subscriber)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  /**
+   * Type of subscription
+   */
+  type: 'email' | 'sms';
+  /**
+   * Required if subscription type is email
+   */
+  email?: string | null;
+  /**
+   * Required if subscription type is SMS (include country code)
+   */
+  phone?: string | null;
+  /**
+   * Whether the subscription has been verified
+   */
+  verified?: boolean | null;
+  /**
+   * Token used for email/phone verification
+   */
+  verificationToken?: string | null;
+  /**
+   * Token used for one-click unsubscribe
+   */
+  unsubscribeToken?: string | null;
+  /**
+   * Whether the subscription is active
+   */
+  active?: boolean | null;
+  /**
+   * A notification can be sent to chosen groups instead of all subscribers. A subscriber without a group only gets notifications sent to all subscribers.
+   */
+  groups?: (number | SubscriberGroup)[] | null;
+  /**
+   * Emails to this subscriber carry an unsubscribe link and header. Turn this off for a distribution list, where one reader would otherwise unsubscribe everyone. Links from earlier emails stop working too.
+   */
+  allowUnsubscribe?: boolean | null;
+  /**
+   * IP address used when subscribing (for rate limiting)
+   */
+  ipAddress?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -288,6 +376,18 @@ export interface Maintenance {
    * Services that will be affected by this maintenance
    */
   affectedServices?: (number | Service)[] | null;
+  /**
+   * Who gets the notifications for this maintenance. Each notification draft starts with this audience and can still be changed there.
+   */
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every active subscriber in these groups is notified
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * Notified in addition to the groups. A subscriber who is also in a chosen group gets one message.
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
   /**
    * When the maintenance is scheduled to start
    */
@@ -356,6 +456,18 @@ export interface IncidentTemplate {
    */
   affectedServices?: (number | Service)[] | null;
   /**
+   * Applying the template sets this audience on the new incident. Leave it on all subscribers to keep whatever the form has.
+   */
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every active subscriber in these groups is notified
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * Notified in addition to the groups. A subscriber who is also in a chosen group gets one message.
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
+  /**
    * Updates to start the incident with. Their time is set when the template is used.
    */
   updates?:
@@ -412,6 +524,18 @@ export interface MaintenanceTemplate {
    * Services that will be affected by this maintenance
    */
   affectedServices?: (number | Service)[] | null;
+  /**
+   * Applying the template sets this audience on the new maintenance. Leave it on all subscribers to keep whatever the form has.
+   */
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every active subscriber in these groups is notified
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * Notified in addition to the groups. A subscriber who is also in a chosen group gets one message.
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
   /**
    * Human-readable duration (e.g., "~2 hours")
    */
@@ -603,6 +727,18 @@ export interface Notification {
   channel: 'email' | 'sms' | 'both';
   status: 'draft' | 'scheduled' | 'sent' | 'failed';
   /**
+   * Who gets this notification. A draft starts with the audience of its incident or maintenance.
+   */
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every active subscriber in these groups is notified
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * Notified in addition to the groups. A subscriber who is also in a chosen group gets one message.
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
+  /**
    * Subject line for email notifications
    */
   subject?: string | null;
@@ -617,51 +753,6 @@ export interface Notification {
   recipientCount?: number | null;
   errorMessage?: string | null;
   sentAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subscribers".
- */
-export interface Subscriber {
-  id: number;
-  /**
-   * Type of subscription
-   */
-  type: 'email' | 'sms';
-  /**
-   * Required if subscription type is email
-   */
-  email?: string | null;
-  /**
-   * Required if subscription type is SMS (include country code)
-   */
-  phone?: string | null;
-  /**
-   * Whether the subscription has been verified
-   */
-  verified?: boolean | null;
-  /**
-   * Token used for email/phone verification
-   */
-  verificationToken?: string | null;
-  /**
-   * Token used for one-click unsubscribe
-   */
-  unsubscribeToken?: string | null;
-  /**
-   * Whether the subscription is active
-   */
-  active?: boolean | null;
-  /**
-   * Emails to this subscriber carry an unsubscribe link and header. Turn this off for a distribution list, where one reader would otherwise unsubscribe everyone. Links from earlier emails stop working too.
-   */
-  allowUnsubscribe?: boolean | null;
-  /**
-   * IP address used when subscribing (for rate limiting)
-   */
-  ipAddress?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -872,6 +963,10 @@ export interface PayloadLockedDocument {
         value: number | Subscriber;
       } | null)
     | ({
+        relationTo: 'subscriber-groups';
+        value: number | SubscriberGroup;
+      } | null)
+    | ({
         relationTo: 'users';
         value: number | User;
       } | null)
@@ -957,6 +1052,9 @@ export interface IncidentsSelect<T extends boolean = true> {
   status?: T;
   resolvedAt?: T;
   affectedServices?: T;
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
   updates?:
     | T
     | {
@@ -979,6 +1077,9 @@ export interface MaintenancesSelect<T extends boolean = true> {
   completedAt?: T;
   description?: T;
   affectedServices?: T;
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
   scheduledStartAt?: T;
   scheduledEndAt?: T;
   duration?: T;
@@ -1004,6 +1105,9 @@ export interface IncidentTemplatesSelect<T extends boolean = true> {
   name?: T;
   title?: T;
   affectedServices?: T;
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
   updates?:
     | T
     | {
@@ -1023,6 +1127,9 @@ export interface MaintenanceTemplatesSelect<T extends boolean = true> {
   title?: T;
   description?: T;
   affectedServices?: T;
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
   duration?: T;
   autoStartOnSchedule?: T;
   autoCompleteOnSchedule?: T;
@@ -1180,6 +1287,9 @@ export interface NotificationsSelect<T extends boolean = true> {
   updateIndex?: T;
   channel?: T;
   status?: T;
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
   subject?: T;
   emailBody?: T;
   smsBody?: T;
@@ -1201,8 +1311,20 @@ export interface SubscribersSelect<T extends boolean = true> {
   verificationToken?: T;
   unsubscribeToken?: T;
   active?: T;
+  groups?: T;
   allowUnsubscribe?: T;
   ipAddress?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscriber-groups_select".
+ */
+export interface SubscriberGroupsSelect<T extends boolean = true> {
+  name?: T;
+  description?: T;
+  members?: T;
   updatedAt?: T;
   createdAt?: T;
 }

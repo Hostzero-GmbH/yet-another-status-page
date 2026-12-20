@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { countRecipients } from '@/delivery/recipients'
 
 export async function GET(request: NextRequest) {
   try {
@@ -14,29 +15,22 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const channel = searchParams.get('channel') || 'both'
 
-    let count = 0
+    // The audience as it currently is in the notification form, saved or not
+    const list = (name: string) =>
+      (searchParams.get(name) || '')
+        .split(',')
+        .filter(Boolean)
+        .map((id) => (/^\d+$/.test(id) ? Number(id) : id))
 
-    if (channel === 'email' || channel === 'both') {
-      const emailCount = await payload.count({
-        collection: 'subscribers',
-        where: {
-          type: { equals: 'email' },
-          active: { equals: true },
-        },
-      })
-      count += emailCount.totalDocs
-    }
-
-    if (channel === 'sms' || channel === 'both') {
-      const smsCount = await payload.count({
-        collection: 'subscribers',
-        where: {
-          type: { equals: 'sms' },
-          active: { equals: true },
-        },
-      })
-      count += smsCount.totalDocs
-    }
+    const count = await countRecipients(
+      payload,
+      {
+        audience: searchParams.get('audience') === 'selected' ? 'selected' : 'all',
+        audienceGroups: list('groups'),
+        audienceSubscribers: list('subscribers'),
+      },
+      channel,
+    )
 
     return NextResponse.json({ count })
   } catch (error) {

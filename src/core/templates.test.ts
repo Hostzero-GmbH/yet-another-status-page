@@ -56,6 +56,22 @@ describe('templateValues', () => {
   })
 })
 
+describe('audience in a template', () => {
+  it('is taken as a whole when the template chooses one', () => {
+    const values = templateValues(
+      'incidents',
+      { name: 'Devs', audience: 'selected', audienceGroups: [{ id: 2, name: 'Developers' }], audienceSubscribers: null },
+      now,
+    )
+    expect(values).toEqual({ audience: 'selected', audienceGroups: [2], audienceSubscribers: [] })
+  })
+
+  it('leaves the form alone when the template notifies all subscribers', () => {
+    const values = templateValues('maintenances', { name: 'Any', audience: 'all', audienceGroups: [2], duration: '1h' }, now)
+    expect(values).toEqual({ duration: '1h' })
+  })
+})
+
 describe('template targets', () => {
   it('exist for incidents and maintenances only', () => {
     expect(Object.keys(templateTargets)).toEqual(['incidents', 'maintenances'])

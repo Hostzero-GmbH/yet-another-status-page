@@ -10,6 +10,7 @@ Maintenances represent planned service interruptions or maintenance windows.
    - **Title** - Brief description (e.g., "Database Migration")
    - **Description** - Detailed explanation (optional)
    - **Affected Services** - Select impacted services
+   - **Notify** - All subscribers, or selected groups and subscribers (see [Choosing who is notified](notifications.md#choosing-who-is-notified))
    - **Scheduled Start** - When maintenance begins
    - **Scheduled End** - When maintenance ends (optional)
    - **Duration** - Human-readable duration (e.g., "~2 hours")
@@ -53,8 +54,8 @@ A new notification draft is automatically created for each update.
 ## Templates
 
 Recurring maintenance can be saved as a template under **Status → Maintenance Templates**.
-A template has a name and any of these: a title, a description, affected services, a
-duration and the two auto-status switches.
+A template has a name and any of these: a title, a description, affected services, an
+audience under **Notify**, a duration and the two auto-status switches.
 
 To use one, start a new maintenance, pick the template under **Start from a template** and
 click **Apply template**. The form is filled in and nothing is saved yet. The schedule is

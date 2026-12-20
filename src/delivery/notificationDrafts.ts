@@ -6,6 +6,11 @@
  * hook that triggers it still runs inside the transaction that writes the document.
  */
 import { getServerUrl } from '@/lib/utils'
+import type { Notification } from '@/payload-types'
+import type { ResolvedAudience } from './recipients'
+
+// Same values; Payload's generated type wants numeric ids
+type NotificationAudience = Pick<Notification, 'audience' | 'audienceGroups' | 'audienceSubscribers'>
 
 // Deferred notification creation data
 export interface IncidentNotificationDraft {
@@ -15,6 +20,8 @@ export interface IncidentNotificationDraft {
   statusLabel: string
   isInitial: boolean
   updateIndex: number
+  /** Who the incident or maintenance notifies; the draft starts with it */
+  audience?: ResolvedAudience
   message: string
 }
 
@@ -83,6 +90,7 @@ export async function createIncidentNotificationDraft(data: IncidentNotification
         updateIndex: data.updateIndex,
         channel: 'both',
         status: 'draft',
+        ...(data.audience as NotificationAudience | undefined),
         subject: `[${data.statusLabel}] ${data.title}`,
         emailBody,
         smsBody,
@@ -102,6 +110,8 @@ export interface MaintenanceNotificationDraft {
   statusLabel: string
   isUpdate: boolean
   updateIndex: number
+  /** Who the incident or maintenance notifies; the draft starts with it */
+  audience?: ResolvedAudience
   startTimeStr: string | null
   endTimeStr: string | null
   duration: string | undefined
@@ -178,6 +188,7 @@ export async function createMaintenanceNotificationDraft(data: MaintenanceNotifi
         updateIndex: data.updateIndex,
         channel: 'both',
         status: 'draft',
+        ...(data.audience as NotificationAudience | undefined),
         subject: data.isUpdate ? `[Maintenance ${data.statusLabel}] ${data.title}` : `[Scheduled Maintenance] ${data.title}`,
         emailBody,
         smsBody,
