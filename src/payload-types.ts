@@ -71,6 +71,8 @@ export interface Config {
     services: Service;
     incidents: Incident;
     maintenances: Maintenance;
+    'incident-templates': IncidentTemplate;
+    'maintenance-templates': MaintenanceTemplate;
     pages: Page;
     notifications: Notification;
     subscribers: Subscriber;
@@ -88,6 +90,8 @@ export interface Config {
     services: ServicesSelect<false> | ServicesSelect<true>;
     incidents: IncidentsSelect<false> | IncidentsSelect<true>;
     maintenances: MaintenancesSelect<false> | MaintenancesSelect<true>;
+    'incident-templates': IncidentTemplatesSelect<false> | IncidentTemplatesSelect<true>;
+    'maintenance-templates': MaintenanceTemplatesSelect<false> | MaintenanceTemplatesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
@@ -328,6 +332,98 @@ export interface Maintenance {
         id?: string | null;
       }[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Reusable values for a new incident. Pick one under "Start from a template" when you create an incident. It fills in the form, which you can still change before saving.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "incident-templates".
+ */
+export interface IncidentTemplate {
+  id: number;
+  /**
+   * Shown in the template list, not to visitors.
+   */
+  name: string;
+  /**
+   * A brief description of the incident (e.g., "API Gateway Latency Issues")
+   */
+  title?: string | null;
+  /**
+   * Services affected by this incident
+   */
+  affectedServices?: (number | Service)[] | null;
+  /**
+   * Updates to start the incident with. Their time is set when the template is used.
+   */
+  updates?:
+    | {
+        /**
+         * Status at the time of this update
+         */
+        status: 'investigating' | 'identified' | 'monitoring' | 'resolved';
+        /**
+         * Update message
+         */
+        message: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Reusable values for a new maintenance. Pick one under "Start from a template" when you create a maintenance. It fills in the form, which you can still change before saving.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "maintenance-templates".
+ */
+export interface MaintenanceTemplate {
+  id: number;
+  /**
+   * Shown in the template list, not to visitors.
+   */
+  name: string;
+  /**
+   * A brief description of the maintenance (e.g., "Database Migration")
+   */
+  title?: string | null;
+  /**
+   * Detailed description of the maintenance work
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Services that will be affected by this maintenance
+   */
+  affectedServices?: (number | Service)[] | null;
+  /**
+   * Human-readable duration (e.g., "~2 hours")
+   */
+  duration?: string | null;
+  /**
+   * Automatically set to "In Progress" when start time is reached
+   */
+  autoStartOnSchedule?: boolean | null;
+  /**
+   * Automatically set to "Completed" when end time is reached
+   */
+  autoCompleteOnSchedule?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -752,6 +848,14 @@ export interface PayloadLockedDocument {
         value: number | Maintenance;
       } | null)
     | ({
+        relationTo: 'incident-templates';
+        value: number | IncidentTemplate;
+      } | null)
+    | ({
+        relationTo: 'maintenance-templates';
+        value: number | MaintenanceTemplate;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -885,6 +989,39 @@ export interface MaintenancesSelect<T extends boolean = true> {
         createdAt?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "incident-templates_select".
+ */
+export interface IncidentTemplatesSelect<T extends boolean = true> {
+  name?: T;
+  title?: T;
+  affectedServices?: T;
+  updates?:
+    | T
+    | {
+        status?: T;
+        message?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "maintenance-templates_select".
+ */
+export interface MaintenanceTemplatesSelect<T extends boolean = true> {
+  name?: T;
+  title?: T;
+  description?: T;
+  affectedServices?: T;
+  duration?: T;
+  autoStartOnSchedule?: T;
+  autoCompleteOnSchedule?: T;
   updatedAt?: T;
   createdAt?: T;
 }

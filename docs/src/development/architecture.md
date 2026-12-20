@@ -63,6 +63,12 @@ same split.
 
 Collections hold the Payload schema. Their hooks call into `core/` and `delivery/`.
 
+Templates follow the same split. `src/core/templates.ts` decides which fields a template
+fills in and how (no row ids, fresh dates, never a status). The collections in
+`src/collections/Templates.ts` share their field definitions with incidents and
+maintenances through `src/collections/fields/`. The admin control only merges those values
+into the open form.
+
 Imports point one way. `core/` imports nothing from the other layers, `delivery/` does not
 import blocks or components, and the components in `src/components/status/` take props and
 do not load data. The one place a collection reaches into `blocks/` is the Pages collection,

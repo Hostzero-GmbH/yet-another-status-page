@@ -50,6 +50,17 @@ During maintenance, add updates to keep users informed:
 
 A new notification draft is automatically created for each update.
 
+## Templates
+
+Recurring maintenance can be saved as a template under **Status → Maintenance Templates**.
+A template has a name and any of these: a title, a description, affected services, a
+duration and the two auto-status switches.
+
+To use one, start a new maintenance, pick the template under **Start from a template** and
+click **Apply template**. The form is filled in and nothing is saved yet. The schedule is
+never part of a template, so you always set the start and end yourself, and the status
+stays derived from the schedule and the updates.
+
 ## Maintenance Permalinks
 
 Each maintenance gets a unique short ID (e.g., `xyz789`) that creates a permanent link:

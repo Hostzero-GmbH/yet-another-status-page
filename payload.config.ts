@@ -18,6 +18,8 @@ import { fileURLToPath } from 'url'
 import {
   Incidents,
   Maintenances,
+  IncidentTemplates,
+  MaintenanceTemplates,
   Media,
   Notifications,
   Pages,
@@ -105,6 +107,8 @@ export default buildConfig({
     Services,
     Incidents,
     Maintenances,
+    IncidentTemplates,
+    MaintenanceTemplates,
     // What visitors see
     Pages,
     // Notification collections

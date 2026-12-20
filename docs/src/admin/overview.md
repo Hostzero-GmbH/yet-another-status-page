@@ -23,6 +23,7 @@ The admin panel is organized into sections:
 - **Services** - Individual services to monitor
 - **Incidents** - Service disruptions and issues
 - **Maintenances** - Scheduled maintenance windows
+- **Incident Templates**, **Maintenance Templates** - Reusable values for new incidents and maintenances
 
 ### Pages
 

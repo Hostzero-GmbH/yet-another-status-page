@@ -106,6 +106,8 @@ check "a visitor does not see it with draft=true either" "$(count "$DRAFT_QUERY&
 check "a visitor cannot list page versions" "$(status "$URL/api/pages/versions")" 403
 check "a visitor cannot create a page" "$(status -X POST -H 'Content-Type: application/json' "$URL/api/pages" \
   -d '{"title":"x","type":"page","slug":"visitor-page","_status":"published"}')" 403
+check "a visitor cannot read incident templates" "$(status "$URL/api/incident-templates")" 403
+check "a visitor cannot read maintenance templates" "$(status "$URL/api/maintenance-templates")" 403
 check "a visitor cannot change the settings" "$(status -X POST -H 'Content-Type: application/json' "$URL/api/globals/settings" \
   -d '{"customCss":"body{display:none}"}')" 403
 
