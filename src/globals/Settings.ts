@@ -246,7 +246,8 @@ export const Settings: GlobalConfig = {
           type: 'textarea',
           label: 'Custom Status Message',
           admin: {
-            description: 'Override the default status banner message (leave empty to use automatic)',
+            description:
+              'Replaces the status banner text for every status, with or without maintenance mode. Leave empty to use the texts of the Status Banner block, which can differ per status.',
           },
         },
       ],
