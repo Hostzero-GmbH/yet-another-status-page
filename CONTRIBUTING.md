@@ -21,7 +21,7 @@ By participating in this project, you agree to maintain a welcoming and inclusiv
 1. **Fork the repository** on GitHub
 2. **Clone your fork** locally:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/status-page.git
+   git clone https://github.com/YOUR_USERNAME/yet-another-status-page.git
    cd yet-another-status-page
    ```
 3. **Add the upstream remote**:
@@ -145,9 +145,11 @@ docs(api): update REST API documentation with new endpoints
 
 ### Code Quality
 
-- Run linting before committing:
+- Run the checks before committing:
   ```bash
   npm run lint
+  npm run typecheck
+  npm test
   ```
 
 - Keep functions small and focused

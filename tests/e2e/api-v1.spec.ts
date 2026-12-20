@@ -11,7 +11,7 @@ import {
  */
 
 async function seed() {
-  const uid = Date.now()
+  const uid = `${Date.now()}${Math.floor(Math.random() * 1e6)}` // workers run in parallel, the clock alone collides
   const group = await createServiceGroup({ name: `API Group ${uid}`, slug: `api-group-${uid}` })
   const service = await createService({ name: `API Service ${uid}`, slug: `api-service-${uid}`, group: group.id })
 
@@ -59,10 +59,13 @@ test.describe('GET /api/v1/status', () => {
   })
 
   test('answers 304 to a matching If-None-Match', async ({ request }) => {
-    const first = await request.get('/api/v1/status')
-    const etag = first.headers()['etag']
-    const second = await request.get('/api/v1/status', { headers: { 'If-None-Match': etag } })
-    expect(second.status()).toBe(304)
+    // Other specs write in parallel and change the status, and with it the ETag, so retry
+    await expect(async () => {
+      const first = await request.get('/api/v1/status')
+      const etag = first.headers()['etag']
+      const second = await request.get('/api/v1/status', { headers: { 'If-None-Match': etag } })
+      expect(second.status()).toBe(304)
+    }).toPass({ timeout: 10_000 })
   })
 
   test('answers CORS preflight', async ({ request }) => {

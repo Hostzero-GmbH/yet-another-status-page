@@ -20,6 +20,7 @@ import {
   Maintenances,
   Media,
   Notifications,
+  Pages,
   ServiceGroups,
   Services,
   Subscribers,
@@ -30,7 +31,7 @@ import {
 import { EmailSettings, Settings, SmsSettings } from '@/globals'
 
 // Tasks
-import { sendNotificationFromCollectionHandler } from '@/tasks/sendNotificationFromCollection'
+import { sendNotificationFromCollectionHandler } from '@/delivery/sendNotification'
 
 // Migrations
 import { migrations } from '@/migrations'
@@ -74,6 +75,9 @@ if (isVercelBlobEnabled) {
 
 export default buildConfig({
   onInit: async (payload) => {
+    const { ensureDefaultPages } = await import('@/blocks/seed')
+    await ensureDefaultPages(payload)
+
     if (isDemoMode()) {
       const { initDemoMode } = await import('@/lib/demo')
       await initDemoMode(payload)
@@ -101,6 +105,8 @@ export default buildConfig({
     Services,
     Incidents,
     Maintenances,
+    // What visitors see
+    Pages,
     // Notification collections
     Notifications,
     Subscribers,

@@ -1,5 +1,8 @@
+"use client";
+
 import { cn } from "@/lib/utils";
-import { incidentStatusConfig, type IncidentUpdateStatus } from "@/lib/status-config";
+import { useLabels } from "./LabelsProvider";
+import { incidentStatusConfig, type IncidentUpdateStatus } from "./statusStyles";
 
 interface IncidentUpdate {
   id: string;
@@ -14,6 +17,7 @@ interface IncidentUpdatesTimelineProps {
 }
 
 export function IncidentUpdatesTimeline({ updates }: IncidentUpdatesTimelineProps) {
+  const labels = useLabels().incident;
   return (
     <div className="rounded-lg border border-border bg-card p-6">
       <div className="relative space-y-6">
@@ -38,7 +42,7 @@ export function IncidentUpdatesTimeline({ updates }: IncidentUpdatesTimelineProp
               <div className="flex-1">
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
                   <span className={cn("text-sm font-semibold", config.color)}>
-                    {config.label}
+                    {labels[update.status]}
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {update.date} at {update.timestamp}

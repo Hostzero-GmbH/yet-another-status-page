@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { incidentStatusConfig, type IncidentUpdateStatus } from "@/lib/status-config";
+import { useLabels } from "./LabelsProvider";
+import { incidentStatusConfig, type IncidentUpdateStatus } from "./statusStyles";
 import type { ServiceStatus } from "./StatusIndicator";
 
 export interface IncidentUpdate {
@@ -89,6 +90,7 @@ function IncidentCard({ incident, linkToDetail = false }: { incident: Incident; 
   // Check the first update (most recent, since updates are sorted latest-first) for resolved status
   const latestUpdate = incident.updates[0];
   const isResolved = latestUpdate?.status === "resolved";
+  const labels = useLabels().incident;
 
   const titleElement = linkToDetail && incident.shortId ? (
     <Link 
@@ -113,7 +115,7 @@ function IncidentCard({ incident, linkToDetail = false }: { incident: Incident; 
               : "bg-status-degraded/10 text-status-degraded"
           )}
         >
-          {isResolved ? "Resolved" : "Ongoing"}
+          {isResolved ? labels.resolved : labels.ongoing}
         </span>
       </div>
       <div className="p-5">
@@ -141,8 +143,8 @@ function IncidentCard({ incident, linkToDetail = false }: { incident: Incident; 
                 {/* Content */}
                 <div className="flex-1 pb-2">
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-                    <span className={cn("text-sm font-semibold capitalize", config.color)}>
-                      {update.status}
+                    <span className={cn("text-sm font-semibold", config.color)}>
+                      {labels[update.status]}
                     </span>
                     <span className="text-xs text-muted-foreground">{update.timestamp}</span>
                   </div>

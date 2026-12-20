@@ -1,10 +1,10 @@
-import { findIncidents } from '@/lib/api/v1/queries'
-import { incidentListQuerySchema } from '@/lib/api/v1/schemas'
-import { serializeIncident } from '@/lib/api/v1/serializers'
-import { handle, paginated, parseQuery } from '@/lib/api/v1/respond'
+import { findIncidents } from '@/delivery/api/v1/queries'
+import { incidentListQuerySchema } from '@/delivery/api/v1/schemas'
+import { serializeIncident } from '@/delivery/api/v1/serializers'
+import { handle, paginated, parseQuery } from '@/delivery/api/v1/respond'
 
 export const dynamic = 'force-dynamic'
-export { OPTIONS } from '@/lib/api/v1/respond'
+export { OPTIONS } from '@/delivery/api/v1/respond'
 
 export const GET = handle(async (request) => {
   const query = parseQuery(request, incidentListQuerySchema)

@@ -71,6 +71,7 @@ export interface Config {
     services: Service;
     incidents: Incident;
     maintenances: Maintenance;
+    pages: Page;
     notifications: Notification;
     subscribers: Subscriber;
     users: User;
@@ -87,6 +88,7 @@ export interface Config {
     services: ServicesSelect<false> | ServicesSelect<true>;
     incidents: IncidentsSelect<false> | IncidentsSelect<true>;
     maintenances: MaintenancesSelect<false> | MaintenancesSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -328,6 +330,164 @@ export interface Maintenance {
     | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * What visitors see. Each page is a list of blocks you can add, remove and reorder. Incidents, maintenances and notifications work the same whatever the pages look like.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  /**
+   * Shown next to the logo and, on custom pages, in the browser tab.
+   */
+  title: string;
+  /**
+   * There is one page of each built-in type. Any number of custom pages can be added.
+   */
+  type: 'home' | 'incident' | 'maintenance' | 'history' | 'page';
+  /**
+   * Address of a custom page, e.g. "sla" for /sla. Set automatically for built-in pages.
+   */
+  slug?: string | null;
+  /**
+   * For search engines. Used on custom pages.
+   */
+  description?: string | null;
+  /**
+   * Rendered top to bottom between the header and the footer.
+   */
+  layout?:
+    | (
+        | {
+            operational?: {
+              show?: boolean | null;
+              text?: string | null;
+            };
+            degraded?: {
+              show?: boolean | null;
+              text?: string | null;
+            };
+            partial?: {
+              show?: boolean | null;
+              text?: string | null;
+            };
+            major?: {
+              show?: boolean | null;
+              text?: string | null;
+            };
+            maintenance?: {
+              show?: boolean | null;
+              text?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'statusBanner';
+          }
+        | {
+            /**
+             * Limit this block to selected groups. Leave empty to show all.
+             */
+            groups?: (number | ServiceGroup)[] | null;
+            expand: 'auto' | 'all' | 'none';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'services';
+          }
+        | {
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'legend';
+          }
+        | {
+            heading?: string | null;
+            /**
+             * Hidden while there is no maintenance to show.
+             */
+            limit?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'maintenances';
+          }
+        | {
+            heading?: string | null;
+            /**
+             * How many days back to list, including today.
+             */
+            days?: number | null;
+            showHistoryLink?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'incidentHistory';
+          }
+        | {
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+        | {
+            heading?: string | null;
+            text?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'subscribe';
+          }
+        | {
+            label: string;
+            showCopyLink?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'backLink';
+          }
+        | {
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'incidentSummary';
+          }
+        | {
+            heading?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'incidentUpdates';
+          }
+        | {
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'maintenanceSummary';
+          }
+        | {
+            heading?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'maintenanceUpdates';
+          }
+        | {
+            heading?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'historyWeek';
+          }
+      )[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Manage and send notifications to subscribers
@@ -592,6 +752,10 @@ export interface PayloadLockedDocument {
         value: number | Maintenance;
       } | null)
     | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
         relationTo: 'notifications';
         value: number | Notification;
       } | null)
@@ -723,6 +887,146 @@ export interface MaintenancesSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  type?: T;
+  slug?: T;
+  description?: T;
+  layout?:
+    | T
+    | {
+        statusBanner?:
+          | T
+          | {
+              operational?:
+                | T
+                | {
+                    show?: T;
+                    text?: T;
+                  };
+              degraded?:
+                | T
+                | {
+                    show?: T;
+                    text?: T;
+                  };
+              partial?:
+                | T
+                | {
+                    show?: T;
+                    text?: T;
+                  };
+              major?:
+                | T
+                | {
+                    show?: T;
+                    text?: T;
+                  };
+              maintenance?:
+                | T
+                | {
+                    show?: T;
+                    text?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        services?:
+          | T
+          | {
+              groups?: T;
+              expand?: T;
+              id?: T;
+              blockName?: T;
+            };
+        legend?:
+          | T
+          | {
+              id?: T;
+              blockName?: T;
+            };
+        maintenances?:
+          | T
+          | {
+              heading?: T;
+              limit?: T;
+              id?: T;
+              blockName?: T;
+            };
+        incidentHistory?:
+          | T
+          | {
+              heading?: T;
+              days?: T;
+              showHistoryLink?: T;
+              id?: T;
+              blockName?: T;
+            };
+        richText?:
+          | T
+          | {
+              content?: T;
+              id?: T;
+              blockName?: T;
+            };
+        subscribe?:
+          | T
+          | {
+              heading?: T;
+              text?: T;
+              id?: T;
+              blockName?: T;
+            };
+        backLink?:
+          | T
+          | {
+              label?: T;
+              showCopyLink?: T;
+              id?: T;
+              blockName?: T;
+            };
+        incidentSummary?:
+          | T
+          | {
+              id?: T;
+              blockName?: T;
+            };
+        incidentUpdates?:
+          | T
+          | {
+              heading?: T;
+              id?: T;
+              blockName?: T;
+            };
+        maintenanceSummary?:
+          | T
+          | {
+              id?: T;
+              blockName?: T;
+            };
+        maintenanceUpdates?:
+          | T
+          | {
+              heading?: T;
+              id?: T;
+              blockName?: T;
+            };
+        historyWeek?:
+          | T
+          | {
+              heading?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -905,6 +1209,10 @@ export interface Setting {
     [k: string]: unknown;
   } | null;
   /**
+   * When off, every page carries a noindex tag, robots.txt disallows everything and the feeds send an X-Robots-Tag header. The site stays reachable for anyone with the address.
+   */
+  searchIndexing?: boolean | null;
+  /**
    * Title shown in browser tabs and search results (leave empty to use Site Name)
    */
   metaTitle?: string | null;
@@ -932,6 +1240,40 @@ export interface Setting {
    * Logo to display on dark backgrounds (recommended: SVG or PNG with transparent background)
    */
   logoDark?: (number | null) | Media;
+  /**
+   * Color of links and buttons in light mode.
+   */
+  accentColor: string;
+  /**
+   * Color of links and buttons in dark mode.
+   */
+  accentColorDark: string;
+  /**
+   * Added to every public page after the built-in styles. Colors are CSS variables, e.g. :root { --status-operational: 160 84% 39%; }
+   */
+  customCss?: string | null;
+  statusLabels?: {
+    service?: {
+      operational?: string | null;
+      degraded?: string | null;
+      partial?: string | null;
+      major?: string | null;
+      maintenance?: string | null;
+    };
+    incident?: {
+      investigating?: string | null;
+      identified?: string | null;
+      monitoring?: string | null;
+      resolved?: string | null;
+      ongoing?: string | null;
+    };
+    maintenance?: {
+      upcoming?: string | null;
+      in_progress?: string | null;
+      completed?: string | null;
+      cancelled?: string | null;
+    };
+  };
   /**
    * Force display of maintenance banner regardless of service status
    */
@@ -1116,6 +1458,7 @@ export interface SettingsSelect<T extends boolean = true> {
   siteName?: T;
   siteDescription?: T;
   footerText?: T;
+  searchIndexing?: T;
   metaTitle?: T;
   metaDescription?: T;
   historyMetaTitle?: T;
@@ -1123,6 +1466,39 @@ export interface SettingsSelect<T extends boolean = true> {
   favicon?: T;
   logoLight?: T;
   logoDark?: T;
+  accentColor?: T;
+  accentColorDark?: T;
+  customCss?: T;
+  statusLabels?:
+    | T
+    | {
+        service?:
+          | T
+          | {
+              operational?: T;
+              degraded?: T;
+              partial?: T;
+              major?: T;
+              maintenance?: T;
+            };
+        incident?:
+          | T
+          | {
+              investigating?: T;
+              identified?: T;
+              monitoring?: T;
+              resolved?: T;
+              ongoing?: T;
+            };
+        maintenance?:
+          | T
+          | {
+              upcoming?: T;
+              in_progress?: T;
+              completed?: T;
+              cancelled?: T;
+            };
+      };
   maintenanceModeEnabled?: T;
   customStatusMessage?: T;
   maintenanceTerminalRetentionHours?: T;

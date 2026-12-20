@@ -1,7 +1,8 @@
 import { getCachedPayload, getSettings } from '@/lib/payload'
-import { ACTIVE_MAINTENANCE_WHERE } from '@/lib/api/v1/queries'
-import { renderIcs } from '@/lib/feeds/ical'
-import { handle, text } from '@/lib/api/v1/respond'
+import { ACTIVE_MAINTENANCE_WHERE } from '@/delivery/api/v1/queries'
+import { renderIcs } from '@/delivery/feeds/ical'
+import { robotsHeaders } from '@/lib/robots'
+import { handle, text } from '@/delivery/api/v1/respond'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,5 +23,5 @@ export const GET = handle(async (request) => {
     }),
   ])
 
-  return text(request, renderIcs(settings.siteName, maintenances.docs), 'text/calendar; charset=utf-8', 'public, max-age=300')
+  return text(request, renderIcs(settings.siteName, maintenances.docs), 'text/calendar; charset=utf-8', 'public, max-age=300', robotsHeaders(settings))
 })

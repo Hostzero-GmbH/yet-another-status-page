@@ -26,6 +26,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint and typecheck
+        run: |
+          npm run lint
+          npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
@@ -76,3 +84,15 @@ jobs:
           name: test-screenshots
           path: test-results/
           retention-days: 7
+
+  upgrade-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Runs the previous release, then this build, against the same database
+      - name: Upgrade from the previous release
+        run: ./scripts/test-upgrade.sh

@@ -1,5 +1,8 @@
+"use client";
+
 import { cn } from "@/lib/utils";
-import { maintenanceStatusConfig, type MaintenanceUpdateStatus } from "@/lib/status-config";
+import { useLabels } from "./LabelsProvider";
+import { maintenanceStatusConfig, type MaintenanceUpdateStatus } from "./statusStyles";
 
 interface MaintenanceUpdate {
   id: string;
@@ -10,14 +13,16 @@ interface MaintenanceUpdate {
 
 interface MaintenanceUpdatesTimelineProps {
   updates: MaintenanceUpdate[];
+  heading?: string;
 }
 
-export function MaintenanceUpdatesTimeline({ updates }: MaintenanceUpdatesTimelineProps) {
+export function MaintenanceUpdatesTimeline({ updates, heading = "Updates" }: MaintenanceUpdatesTimelineProps) {
+  const labels = useLabels().maintenance;
   if (updates.length === 0) return null;
 
   return (
-    <section className="animate-fade-in">
-      <h2 className="mb-6 text-xl font-bold text-foreground">Updates</h2>
+    <section className="mb-10 animate-fade-in">
+      <h2 className="mb-6 text-xl font-bold text-foreground">{heading}</h2>
       <div className="rounded-lg border border-border bg-card p-6">
         <div className="relative space-y-6">
           {updates.map((update, index) => {
@@ -41,7 +46,7 @@ export function MaintenanceUpdatesTimeline({ updates }: MaintenanceUpdatesTimeli
                 <div className="flex-1">
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
                     <span className={cn("text-sm font-semibold", config.color)}>
-                      {config.label}
+                      {labels[update.status] ?? labels.upcoming}
                     </span>
                     <span className="text-xs text-muted-foreground">{update.dateTime}</span>
                   </div>

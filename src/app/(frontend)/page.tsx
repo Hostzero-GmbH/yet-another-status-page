@@ -1,263 +1,30 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { getIncidentStatus } from '@/collections/Incidents'
-import { getCachedPayload, getSettings } from '@/lib/payload'
-import { computeOverallStatus, visibleMaintenanceWhere, type ServiceStatus } from '@/lib/status-data'
-import { getMediaUrl } from '@/lib/utils'
-import { Header } from '@/components/status/Header'
-import { Footer } from '@/components/status/Footer'
-import { Subscribe } from '@/components/status/SubscribeDialog'
-import { LoginButton } from '@/components/status/LoginButton'
-import { StatusBanner } from '@/components/status/StatusBanner'
-import { ServiceGroup } from '@/components/status/ServiceGroup'
-import { MaintenanceCard } from '@/components/status/MaintenanceCard'
-import { IncidentTimelineWithLinks } from '@/components/status/IncidentTimeline'
-import { StatusLegend } from '@/components/status/StatusLegend'
-import {
-  addZonedDays,
-  formatDate,
-  formatDateSlug,
-  formatDateTime,
-  formatTime,
-  resolveDateTimeConfig,
-} from '@/lib/datetime'
+import { PageShell } from '@/blocks/PageShell'
+import { getPage, isPreview, type SearchParams } from '@/blocks/page'
+import { resolveDateTimeConfig } from '@/lib/datetime'
+import { getSettings } from '@/lib/payload'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings()
-  
+
   const title = settings.metaTitle || `${settings.siteName} Status`
-  const description = settings.metaDescription || `Real-time status and incident updates for ${settings.siteName} services`
+  const description =
+    settings.metaDescription || `Real-time status and incident updates for ${settings.siteName} services`
 
   return {
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary',
-      title,
-      description,
-    },
+    openGraph: { title, description, type: 'website' },
+    twitter: { card: 'summary', title, description },
   }
 }
 
-async function getStatusData() {
-  const payload = await getCachedPayload()
-  const settings = await getSettings()
-  const dt = resolveDateTimeConfig(settings)
+export default async function HomePage({ searchParams }: { searchParams: SearchParams }) {
+  const preview = await isPreview(searchParams)
+  const [settings, page] = await Promise.all([getSettings(), getPage('home', preview)])
 
-  const serviceGroups = await payload.find({
-    collection: 'service-groups',
-    depth: 2,
-    sort: '_order',
-    pagination: false,
-  })
-
-  const services = await payload.find({
-    collection: 'services',
-    depth: 1,
-    sort: '_order',
-    pagination: false,
-  })
-
-  const maintenances = await payload.find({
-    collection: 'maintenances',
-    where: visibleMaintenanceWhere(settings),
-    sort: 'scheduledStartAt',
-    limit: 10,
-  })
-
-  const incidents = await payload.find({
-    collection: 'incidents',
-    sort: '-createdAt',
-    limit: 50,
-  })
-
-  // Group services by service group
-  const groupedServices = serviceGroups.docs.map((group) => {
-    const groupServices = services.docs.filter((service) => {
-      const serviceGroup = service.group
-      if (typeof serviceGroup === 'object' && serviceGroup !== null) {
-        return serviceGroup.id === group.id
-      }
-      return serviceGroup === group.id
-    })
-
-    return {
-      name: group.name,
-      services: groupServices.map((service) => ({
-        name: service.name,
-        status: (service.status || 'operational') as ServiceStatus,
-        description: service.description || undefined,
-      })),
-    }
-  }).filter((group) => group.services.length > 0)
-
-  // Format maintenances
-  const formattedMaintenances = maintenances.docs.map((m) => {
-    const scheduledStart = new Date(m.scheduledStartAt)
-    const scheduledEnd = m.scheduledEndAt ? new Date(m.scheduledEndAt) : null
-    
-    let durationText = m.duration || ''
-    if (!durationText && scheduledEnd) {
-      const durationMs = scheduledEnd.getTime() - scheduledStart.getTime()
-      const durationHours = Math.round(durationMs / (1000 * 60 * 60))
-      durationText = `~${durationHours} hour${durationHours !== 1 ? 's' : ''}`
-    }
-
-    const updates = (m.updates || []).map((update, index) => ({
-      id: `${m.id}-update-${index}`,
-      status: update.status,
-      message: update.message || '',
-      timestamp: formatTime(new Date(update.createdAt), dt),
-    })).reverse()
-
-    return {
-      id: String(m.id),
-      shortId: m.shortId || '',
-      title: m.title,
-      description: m.description,
-      scheduledAt: formatDateTime(scheduledStart, dt),
-      duration: durationText,
-      affectedServices: (m.affectedServices || []).map((s) => {
-        if (typeof s === 'object' && s !== null) {
-          return s.name
-        }
-        return String(s)
-      }),
-      status: m.status,
-      updates,
-    }
-  })
-
-  // Group incidents by day
-  const incidentsByDay = new Map<string, { incidents: typeof formattedIncidents, dateSlug: string }>()
-
-  const today = new Date()
-  for (let i = 0; i < 5; i++) {
-    const date = addZonedDays(today, -i, dt.timezone)
-    incidentsByDay.set(formatDate(date, dt), { incidents: [], dateSlug: formatDateSlug(date, dt.timezone) })
-  }
-
-  const formattedIncidents = incidents.docs.map((incident) => ({
-    id: String(incident.id),
-    shortId: incident.shortId || '',
-    title: incident.title,
-    status: getIncidentStatus(incident.updates) as ServiceStatus,
-    updates: (incident.updates || []).map((update, index) => ({
-      id: `${incident.id}-update-${index}`,
-      status: update.status as 'investigating' | 'identified' | 'monitoring' | 'resolved',
-      message: update.message || '',
-      timestamp: formatTime(new Date(update.createdAt), dt),
-    })).reverse(),
-    createdAt: new Date(incident.createdAt),
-  }))
-
-  formattedIncidents.forEach((incident) => {
-    const dateKey = formatDate(incident.createdAt, dt)
-    if (incidentsByDay.has(dateKey)) {
-      incidentsByDay.get(dateKey)!.incidents.push(incident)
-    }
-  })
-
-  const pastIncidents = Array.from(incidentsByDay.entries()).map(
-    ([date, { incidents, dateSlug }]) => ({
-      date,
-      dateSlug,
-      incidents: incidents.map(({ createdAt: _createdAt, ...rest }) => rest),
-    })
-  )
-
-  const overallStatus = computeOverallStatus(services.docs, settings)
-
-  return {
-    settings,
-    overallStatus,
-    serviceGroups: groupedServices,
-    maintenances: formattedMaintenances,
-    pastIncidents,
-  }
-}
-
-export default async function StatusPage() {
-  const { settings, overallStatus, serviceGroups, maintenances, pastIncidents } = await getStatusData()
-
-  return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <Header
-        siteName={settings.siteName}
-        logoLightUrl={getMediaUrl(settings.logoLight)}
-        logoDarkUrl={getMediaUrl(settings.logoDark)}
-      >
-        <LoginButton />
-        <Subscribe />
-      </Header>
-
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
-        {/* Status Banner */}
-        <section className="mb-8 animate-fade-in">
-          <StatusBanner status={overallStatus} message={settings.customStatusMessage ?? undefined} />
-        </section>
-
-        {/* Service Groups */}
-        <section className="mb-10 space-y-4">
-          {serviceGroups.map((group, index) => {
-            const allOperational = group.services.every((s) => s.status === 'operational')
-            return (
-              <div
-                key={group.name}
-                className="animate-fade-in"
-                style={{ animationDelay: `${index * 50}ms` }}
-              >
-                <ServiceGroup
-                  name={group.name}
-                  services={group.services}
-                  defaultExpanded={!allOperational}
-                />
-              </div>
-            )
-          })}
-        </section>
-
-        {/* Status Legend */}
-        <section className="mb-10">
-          <StatusLegend />
-        </section>
-
-        {/* Scheduled Maintenance */}
-        {maintenances.length > 0 && (
-          <section className="mb-10 animate-fade-in">
-            <h2 className="mb-4 text-xl font-bold text-foreground">Scheduled Maintenance</h2>
-            <div className="space-y-4">
-              {maintenances.map((maintenance) => (
-                <MaintenanceCard key={maintenance.id} maintenance={maintenance} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Past Incidents */}
-        <section className="animate-fade-in">
-          <h2 className="mb-6 text-xl font-bold text-foreground">Past Incidents</h2>
-          <IncidentTimelineWithLinks days={pastIncidents} />
-          <div className="mt-6 text-center">
-            <Link
-              href="/history"
-              className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
-            >
-              ← View incident history
-            </Link>
-          </div>
-        </section>
-      </main>
-
-      <Footer footerText={settings.footerText} timezone={settings.timezone} />
-    </div>
-  )
+  return <PageShell page={page!} preview={preview} ctx={{ settings, dt: resolveDateTimeConfig(settings) }} />
 }

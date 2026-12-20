@@ -8,6 +8,8 @@ A modern, self-hosted status page built with [Payload CMS](https://payloadcms.co
 - **Scheduled maintenance** — plan and notify users about upcoming work
 - **Email & SMS notifications** — automatic subscriber alerts via SMTP and Twilio
 - **Service groups** — organize services into logical groups
+- **Composable pages** — build the status page and your own pages from blocks, with drafts, live preview and theming
+- **Public API and feeds** — JSON API, Atom feed and a calendar feed of maintenances
 - **Modern UI** — responsive status page with dark mode
 - **Self-hosted** — full control over your data and infrastructure
 - **Kubernetes-native** — official Helm chart with bundled Postgres, Ingress, NetworkPolicy, and PDB

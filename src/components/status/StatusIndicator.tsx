@@ -1,8 +1,11 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useLabels } from "./LabelsProvider";
 
-export type ServiceStatus = "operational" | "degraded" | "partial" | "major" | "maintenance";
+import type { ServiceStatus } from "@/core/status";
+
+export type { ServiceStatus };
 
 interface StatusIndicatorProps {
   status: ServiceStatus;
@@ -12,27 +15,22 @@ interface StatusIndicatorProps {
 
 const statusConfig = {
   operational: {
-    label: "Operational",
     dotClass: "bg-status-operational",
     textClass: "text-status-operational",
   },
   degraded: {
-    label: "Degraded",
     dotClass: "bg-status-degraded",
     textClass: "text-status-degraded",
   },
   partial: {
-    label: "Partial Outage",
     dotClass: "bg-status-partial",
     textClass: "text-status-partial",
   },
   major: {
-    label: "Major Outage",
     dotClass: "bg-status-major",
     textClass: "text-status-major",
   },
   maintenance: {
-    label: "Maintenance",
     dotClass: "bg-status-maintenance",
     textClass: "text-status-maintenance",
   },
@@ -40,12 +38,13 @@ const statusConfig = {
 
 export function StatusIndicator({ status, showLabel = true, size = "md" }: StatusIndicatorProps) {
   const config = statusConfig[status];
+  const labels = useLabels().service;
 
   return (
     <div className="flex items-center gap-2">
       {showLabel && (
         <span className={cn("font-medium", config.textClass, size === "sm" ? "text-xs" : "text-sm")}>
-          {config.label}
+          {labels[status]}
         </span>
       )}
       <span

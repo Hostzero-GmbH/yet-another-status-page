@@ -24,6 +24,10 @@ The admin panel is organized into sections:
 - **Incidents** - Service disruptions and issues
 - **Maintenances** - Scheduled maintenance windows
 
+### Pages
+
+- **Pages** - What visitors see: the status page, the incident, maintenance and history pages, and your own pages, each built from blocks (see [Pages](./pages.md))
+
 ### Notifications
 
 - **Notifications** - Manage and send notifications
@@ -36,7 +40,7 @@ The admin panel is organized into sections:
 
 ### Configuration
 
-- **Site Settings** - Site name, branding, SEO, status overrides, localization
+- **Site Settings** - Site name, branding, SEO and search indexing, theme, status labels, status overrides, localization
 - **Email Settings** - SMTP configuration and email subscriptions
 - **SMS Settings** - Twilio configuration, SMS subscriptions, and message templates
 
@@ -75,7 +79,7 @@ The admin panel is organized into sections:
 
 1. Go to **Status → Incidents**
 2. Click **Create New**
-3. Fill in the title, affected services, status, and impact
+3. Fill in the title and affected services, and add the first update
 4. Click **Save**
 5. A notification draft is automatically created
 

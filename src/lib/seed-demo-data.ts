@@ -1,4 +1,17 @@
 import type { GlobalSlug, Payload } from 'payload'
+import { ensureDefaultPages } from '@/blocks/seed'
+
+type DefaultableField = { name: string; type: string; defaultValue?: unknown; flattenedFields?: DefaultableField[] }
+
+/** The default of every field, or null. Groups are walked, because a group cannot be null. */
+export function fieldDefaults(fields: DefaultableField[]): Record<string, unknown> {
+  const data: Record<string, unknown> = {}
+  for (const field of fields) {
+    if (field.type === 'group' && field.flattenedFields) data[field.name] = fieldDefaults(field.flattenedFields)
+    else data[field.name] = field.defaultValue !== undefined ? field.defaultValue : null
+  }
+  return data
+}
 
 /**
  * Resets a global to its field defaults, then applies `overrides`.
@@ -9,14 +22,9 @@ async function resetGlobal(payload: Payload, slug: GlobalSlug, overrides: Record
   const config = payload.globals.config.find((g) => g.slug === slug)
   if (!config) throw new Error(`Unknown global: ${slug}`)
 
-  const data: Record<string, unknown> = {}
-  for (const field of config.flattenedFields) {
-    data[field.name] = 'defaultValue' in field && field.defaultValue !== undefined ? field.defaultValue : null
-  }
-
   await payload.updateGlobal({
     slug,
-    data: { ...data, ...overrides },
+    data: { ...fieldDefaults(config.flattenedFields as DefaultableField[]), ...overrides },
     context: { demoReset: true },
   })
 }
@@ -36,6 +44,8 @@ export async function seedDemoData(payload: Payload) {
     await payload.delete({ collection: 'service-groups', where: {} })
     await payload.delete({ collection: 'subscribers', where: {} })
     await payload.delete({ collection: 'media', where: {} })
+    await payload.delete({ collection: 'pages', where: {} })
+    await ensureDefaultPages(payload)
     
     console.log('👥 Resetting users (keeping demo user only)...')
     const demoEmail = process.env.DEMO_USER_EMAIL || 'demo@yasp.io'

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Wrench, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RichText } from "@/components/RichText";
-import { maintenanceStatusConfig, type MaintenanceUpdateStatus } from "@/lib/status-config";
+import { useLabels } from "./LabelsProvider";
+import { maintenanceStatusConfig, type MaintenanceUpdateStatus } from "./statusStyles";
 
 export type MaintenanceItemStatus = "upcoming" | "in_progress" | "completed" | "cancelled";
 
@@ -38,16 +39,10 @@ const badgeStyles: Record<MaintenanceItemStatus, string> = {
   cancelled: "bg-muted text-muted-foreground",
 };
 
-const badgeLabels: Record<MaintenanceItemStatus, string> = {
-  upcoming: "Upcoming",
-  in_progress: "In Progress",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
-
 export function MaintenanceCard({ maintenance }: MaintenanceCardProps) {
   const isTerminal =
     maintenance.status === "completed" || maintenance.status === "cancelled";
+  const labels = useLabels().maintenance;
 
   return (
     <div
@@ -71,7 +66,7 @@ export function MaintenanceCard({ maintenance }: MaintenanceCardProps) {
                 badgeStyles[maintenance.status]
               )}
             >
-              {badgeLabels[maintenance.status]}
+              {labels[maintenance.status]}
             </span>
           </div>
 
@@ -118,7 +113,7 @@ export function MaintenanceCard({ maintenance }: MaintenanceCardProps) {
               badgeStyles[maintenance.status]
             )}
           >
-            {badgeLabels[maintenance.status]}
+            {labels[maintenance.status]}
           </span>
         </div>
       </div>
@@ -148,7 +143,7 @@ export function MaintenanceCard({ maintenance }: MaintenanceCardProps) {
                   <div className="flex-1 pb-2">
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
                       <span className={cn("text-sm font-semibold", config.color)}>
-                        {config.label}
+                        {labels[update.status] ?? labels.upcoming}
                       </span>
                       <span className="text-xs text-muted-foreground">{update.timestamp}</span>
                     </div>

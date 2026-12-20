@@ -4,7 +4,7 @@ Docker Compose is the easiest way to bring up the full stack on a single host wi
 
 > **For production, use the [Helm chart](../getting-started/helm.md).** It handles upgrades, persistence, NetworkPolicy, PDB, Ingress + TLS, and external databases out of the box.
 
-The repository ships three compose files:
+The repository ships these compose files:
 
 | File | Purpose |
 | --- | --- |

@@ -12,7 +12,7 @@ https://your-status-page.com/api
 
 ## Authentication
 
-Reads of the status collections (`services`, `service-groups`, `incidents`, `maintenances`) are public. All writes, and reads of `subscribers` and `users`, require authentication via:
+Reads of the status collections (`services`, `service-groups`, `incidents`, `maintenances`), of published `pages` and of the `settings` global are public. Page drafts and versions require authentication. All writes, and reads of `subscribers` and `users`, require authentication via:
 
 - Session cookie (from admin login)
 - API key (for scripts, CI and other non-interactive clients)

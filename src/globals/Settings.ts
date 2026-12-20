@@ -1,6 +1,23 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
+import { labelDefaults, labelGroupTitles, type LabelGroup } from '@/core/labels'
 import { authenticatedOrTestWrite } from '@/lib/access'
 import { TIMEZONE_OPTIONS } from '@/lib/datetime'
+import { isHexColor, themeDefaults } from '@/lib/theme'
+
+const colorField = (name: string, label: string, description: string, defaultValue: string): Field => ({
+  name,
+  type: 'text',
+  label,
+  required: true,
+  defaultValue,
+  validate: (value: unknown) =>
+    (typeof value === 'string' && isHexColor(value)) || 'Use a hex color such as #2563eb',
+  admin: {
+    width: '50%',
+    description,
+    components: { Field: '@/components/admin/ColorField#ColorField' },
+  },
+})
 
 export const Settings: GlobalConfig = {
   slug: 'settings',
@@ -57,6 +74,16 @@ export const Settings: GlobalConfig = {
         initCollapsed: true,
       },
       fields: [
+        {
+          name: 'searchIndexing',
+          type: 'checkbox',
+          defaultValue: true,
+          label: 'Allow search engines to index this site',
+          admin: {
+            description:
+              'When off, every page carries a noindex tag, robots.txt disallows everything and the feeds send an X-Robots-Tag header. The site stays reachable for anyone with the address.',
+          },
+        },
         {
           name: 'metaTitle',
           type: 'text',
@@ -128,7 +155,76 @@ export const Settings: GlobalConfig = {
         },
       ],
     },
+    // Theme Settings
+    {
+      type: 'collapsible',
+      label: 'Theme',
+      admin: {
+        initCollapsed: true,
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            colorField('accentColor', 'Accent Color', 'Color of links and buttons in light mode.', themeDefaults.accentColor),
+            colorField(
+              'accentColorDark',
+              'Accent Color (dark mode)',
+              'Color of links and buttons in dark mode.',
+              themeDefaults.accentColorDark,
+            ),
+          ],
+        },
+        {
+          name: 'customCss',
+          type: 'code',
+          label: 'Custom CSS',
+          admin: {
+            language: 'css',
+            description:
+              'Added to every public page after the built-in styles. Colors are CSS variables, e.g. :root { --status-operational: 160 84% 39%; }',
+          },
+        },
+      ],
+    },
     // Status Override Settings
+    {
+      type: 'collapsible',
+      label: 'Status Labels',
+      admin: {
+        initCollapsed: true,
+        description:
+          'The names of statuses as visitors see them, on every page and block, in notifications and in the feed. API values do not change.',
+      },
+      fields: [
+        {
+          name: 'statusLabels',
+          type: 'group',
+          label: false,
+          fields: (Object.keys(labelDefaults) as LabelGroup[]).map(
+            (group): Field => ({
+              name: group,
+              type: 'group',
+              label: labelGroupTitles[group],
+              fields: [
+                {
+                  type: 'row',
+                  fields: Object.entries(labelDefaults[group]).map(
+                    ([key, text]): Field => ({
+                      name: key,
+                      type: 'text',
+                      label: text,
+                      defaultValue: text,
+                      admin: { placeholder: text },
+                    }),
+                  ),
+                },
+              ],
+            }),
+          ),
+        },
+      ],
+    },
     {
       type: 'collapsible',
       label: 'Status Override',

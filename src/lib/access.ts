@@ -33,6 +33,15 @@ export const authenticatedOrTestWrite: Access = ({ req: { user } }) => {
 export const authenticatedOrTest: Access = authenticatedOrTestWrite
 
 /**
+ * For collections with drafts: visitors get published documents only, editors (and test
+ * mode) get everything, drafts and versions included.
+ */
+export const publishedOrAuthenticated: Access = ({ req: { user } }) => {
+  if (isTestMode() || user) return true
+  return { _status: { equals: 'published' } }
+}
+
+/**
  * Standard CRUD access for most collections:
  * - Read: Public
  * - Create/Update/Delete: Authenticated users or test mode

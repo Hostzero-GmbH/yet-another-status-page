@@ -1,125 +1,10 @@
 import type { CollectionConfig } from 'payload'
+import { incidentStatusOptions } from '@/core/incidents'
+import { resolveLabels } from '@/core/labels'
+import { createIncidentNotificationDraft, type IncidentNotificationDraft } from '@/delivery/notificationDrafts'
 import { generateShortId } from '@/lib/shortId'
 import { standardAccess } from '@/lib/access'
-import { getServerUrl } from '@/lib/utils'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
-
-export const incidentStatusOptions = [
-  { label: 'Investigating', value: 'investigating' },
-  { label: 'Identified', value: 'identified' },
-  { label: 'Monitoring', value: 'monitoring' },
-  { label: 'Resolved', value: 'resolved' },
-] as const
-
-export type IncidentStatus = (typeof incidentStatusOptions)[number]['value']
-
-// Deferred notification creation data
-interface DeferredNotification {
-  docId: number | string
-  title: string
-  shortId: string
-  statusLabel: string
-  isInitial: boolean
-  updateIndex: number
-  message: string
-}
-
-// Helper to interpolate template placeholders
-function interpolateTemplate(template: string, vars: Record<string, string>): string {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] || '')
-}
-
-// Helper to create notification drafts for incidents (deferred execution)
-async function createIncidentNotificationDeferred(data: DeferredNotification) {
-  try {
-    // Import payload dynamically to get a fresh instance outside the transaction
-    const { getPayload } = await import('payload')
-    const config = (await import('@payload-config')).default
-    const payload = await getPayload({ config })
-    
-    // Fetch settings
-    const settings = await payload.findGlobal({ slug: 'settings' })
-    const smsSettings = await payload.findGlobal({ slug: 'sms-settings' })
-    const siteName = settings.siteName || 'Status'
-    const siteUrl = getServerUrl()
-    
-    // Get max lengths from SMS settings
-    const titleMaxLength = smsSettings.templateTitleMaxLength || 50
-    const messageMaxLength = smsSettings.templateMessageMaxLength || 100
-    
-    // Truncate title and message for SMS
-    const truncatedTitle = data.title.length > titleMaxLength
-      ? data.title.substring(0, titleMaxLength - 3) + '...'
-      : data.title
-    
-    const truncatedMessage = data.message.length > messageMaxLength 
-      ? data.message.substring(0, messageMaxLength - 3) + '...' 
-      : data.message
-    
-    const url = `${siteUrl}/i/${data.shortId}`
-    
-    const templateVars = {
-      siteName,
-      title: truncatedTitle,
-      status: data.statusLabel,
-      message: truncatedMessage,
-      url,
-    }
-    
-    let smsBody: string
-    let emailBody: string
-    
-    if (data.isInitial) {
-      // Initial incident notification (from first update)
-      const template = smsSettings.templateIncidentNew || '[{{siteName}}] 🚨 INCIDENT: {{title}} | {{status}} | {{message}} | {{url}}'
-      smsBody = interpolateTemplate(template, templateVars)
-      emailBody = `A new incident has been reported.\n\nStatus: ${data.statusLabel}\n\n${data.message}\n\nView full details: ${url}`
-    } else {
-      // Subsequent update notification
-      const template = smsSettings.templateIncidentUpdate || '[{{siteName}}] 📢 {{title}} | {{status}} | {{message}} | {{url}}'
-      smsBody = interpolateTemplate(template, templateVars)
-      emailBody = `Status: ${data.statusLabel}\n\n${data.message}\n\nView full details: ${url}`
-    }
-    
-    const notification = await payload.create({
-      collection: 'notifications',
-      data: {
-        title: data.isInitial ? `[New Incident] ${data.title}` : `[${data.statusLabel}] ${data.title}`,
-        relatedIncident: typeof data.docId === 'string' ? parseInt(data.docId, 10) : data.docId,
-        updateIndex: data.updateIndex,
-        channel: 'both',
-        status: 'draft',
-        subject: `[${data.statusLabel}] ${data.title}`,
-        emailBody,
-        smsBody,
-      },
-    })
-    return notification
-  } catch (error) {
-    console.error('[Incidents] Failed to create notification:', error)
-  }
-}
-
-// Helper to get status from the latest update
-export function getIncidentStatus(updates: Array<{ status?: string }> | null | undefined): IncidentStatus {
-  if (!updates || updates.length === 0) return 'investigating'
-  // Updates are stored with newest first in display, but array order is creation order
-  // The last update in the array is the most recent
-  const latestUpdate = updates[updates.length - 1]
-  return (latestUpdate?.status as IncidentStatus) || 'investigating'
-}
-
-// Helper to get resolvedAt from the updates (finds the first "resolved" update)
-export function getIncidentResolvedAt(updates: Array<{ status?: string; createdAt?: string }> | null | undefined): string | null {
-  if (!updates || updates.length === 0) return null
-  // Find the first update with "resolved" status (scanning from the end for most recent)
-  for (let i = updates.length - 1; i >= 0; i--) {
-    if (updates[i].status === 'resolved' && updates[i].createdAt) {
-      return updates[i].createdAt!
-    }
-  }
-  return null
-}
 
 export const Incidents: CollectionConfig = {
   slug: 'incidents',
@@ -259,12 +144,9 @@ export const Incidents: CollectionConfig = {
           return doc
         }
 
-        const statusLabels: Record<string, string> = {
-          investigating: 'Investigating',
-          identified: 'Identified',
-          monitoring: 'Monitoring',
-          resolved: 'Resolved',
-        }
+        const statusLabels: Record<string, string> = resolveLabels(
+          await req.payload.findGlobal({ slug: 'settings' }),
+        ).incident
         const title = doc.title || 'Incident'
         const shortId = doc.shortId || ''
         const currentUpdates = doc.updates || []
@@ -273,9 +155,9 @@ export const Incidents: CollectionConfig = {
         // On create, use the first update for the initial notification
         if (operation === 'create' && currentUpdates.length > 0) {
           const firstUpdate = currentUpdates[0]
-          const statusLabel = statusLabels[firstUpdate.status] || firstUpdate.status || 'Investigating'
+          const statusLabel = statusLabels[firstUpdate.status] || firstUpdate.status || statusLabels.investigating
           
-          const notificationData: DeferredNotification = {
+          const notificationData: IncidentNotificationDraft = {
             docId: doc.id,
             title,
             shortId,
@@ -287,7 +169,7 @@ export const Incidents: CollectionConfig = {
           
           // Defer execution to after transaction commits
           setImmediate(() => {
-            createIncidentNotificationDeferred(notificationData).catch(console.error)
+            createIncidentNotificationDraft(notificationData).catch(console.error)
           })
           return doc
         }
@@ -299,7 +181,7 @@ export const Incidents: CollectionConfig = {
 
           if (isNewUpdate && update.message) {
             const updateStatusLabel = statusLabels[update.status] || update.status || 'Update'
-            const notificationData: DeferredNotification = {
+            const notificationData: IncidentNotificationDraft = {
               docId: doc.id,
               title,
               shortId,
@@ -311,7 +193,7 @@ export const Incidents: CollectionConfig = {
             
             // Defer execution to after transaction commits
             setImmediate(() => {
-              createIncidentNotificationDeferred(notificationData).catch(console.error)
+              createIncidentNotificationDraft(notificationData).catch(console.error)
             })
           }
         }
