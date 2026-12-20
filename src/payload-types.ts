@@ -655,6 +655,10 @@ export interface Subscriber {
    */
   active?: boolean | null;
   /**
+   * Emails to this subscriber carry an unsubscribe link and header. Turn this off for a distribution list, where one reader would otherwise unsubscribe everyone. Links from earlier emails stop working too.
+   */
+  allowUnsubscribe?: boolean | null;
+  /**
    * IP address used when subscribing (for rate limiting)
    */
   ipAddress?: string | null;
@@ -1197,6 +1201,7 @@ export interface SubscribersSelect<T extends boolean = true> {
   verificationToken?: T;
   unsubscribeToken?: T;
   active?: T;
+  allowUnsubscribe?: T;
   ipAddress?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1500,6 +1505,10 @@ export interface EmailSetting {
    */
   enabled?: boolean | null;
   /**
+   * Adds an unsubscribe link and the List-Unsubscribe header to every notification email. Only turn this off when all recipients are managed by you, for example internal distribution lists. It can also be turned off for a single subscriber instead.
+   */
+  unsubscribeLinks?: boolean | null;
+  /**
    * SMTP server hostname (e.g., smtp.gmail.com, smtp.sendgrid.net)
    */
   smtpHost?: string | null;
@@ -1652,6 +1661,7 @@ export interface SettingsSelect<T extends boolean = true> {
  */
 export interface EmailSettingsSelect<T extends boolean = true> {
   enabled?: T;
+  unsubscribeLinks?: T;
   smtpHost?: T;
   smtpPort?: T;
   smtpSecure?: T;

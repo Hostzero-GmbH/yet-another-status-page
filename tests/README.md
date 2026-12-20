@@ -115,6 +115,7 @@ tests/
 │   ├── pages.spec.ts            # Composable pages, theme, status labels, search indexing
 │   ├── templates.spec.ts        # Incident and maintenance templates, through the admin form
 │   ├── subscribe.spec.ts        # Subscription flows
+│   ├── unsubscribe.spec.ts      # Unsubscribe link, also when it is turned off
 │   ├── theme-toggle.spec.ts     # Dark/light mode
 │   ├── admin.spec.ts            # Admin panel (skipped - slow to compile)
 │   ├── api.spec.ts              # Payload REST endpoints

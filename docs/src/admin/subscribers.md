@@ -44,6 +44,7 @@ Users can subscribe via the public status page:
 | Active | Whether to receive notifications |
 | Verification Token | Auto-generated token for verification |
 | Unsubscribe Token | Auto-generated token for unsubscribe links |
+| Can unsubscribe | Whether emails to this subscriber carry an unsubscribe link (email only, on by default) |
 
 ## Active vs Inactive
 
@@ -70,6 +71,22 @@ When clicked:
 3. They no longer receive notifications
 
 The unsubscribe link is unique per subscriber and doesn't expire.
+
+### Turning the unsubscribe link off
+
+If a subscriber is a distribution list, anyone on that list could unsubscribe the whole
+list with one click. For such a subscriber, turn off **Can unsubscribe**. Emails to that
+address then have no unsubscribe link and no `List-Unsubscribe` header. Links from earlier
+emails stop working as well: the unsubscribe page says that the subscription is managed by
+an administrator. To stop the emails, deactivate or delete the subscriber in the admin.
+
+To do the same for every subscriber, turn off **Include unsubscribe links** under
+**Configuration → Email Settings**. Only do this when you manage all recipients yourself,
+for example on an internal status page. Mail providers and anti-spam rules expect a way to
+opt out of mail sent to the public.
+
+People who subscribe through the status page always get an unsubscribe link, unless the
+global switch is off.
 
 ## Phone Number Format
 

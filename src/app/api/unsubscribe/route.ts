@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { canUnsubscribe } from '@/delivery/unsubscribe'
 
 export async function POST(request: NextRequest) {
   try {
@@ -33,6 +34,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Invalid unsubscribe token' },
         { status: 404 }
+      )
+    }
+
+    const emailSettings = await payload.findGlobal({ slug: 'email-settings' })
+    if (!canUnsubscribe(subscriber, emailSettings)) {
+      return NextResponse.json(
+        { error: 'This subscription is managed by an administrator' },
+        { status: 403 }
       )
     }
 

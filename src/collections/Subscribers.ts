@@ -190,6 +190,17 @@ export const Subscribers: CollectionConfig = {
       },
     },
     {
+      name: 'allowUnsubscribe',
+      type: 'checkbox',
+      defaultValue: true,
+      label: 'Can unsubscribe',
+      admin: {
+        description:
+          'Emails to this subscriber carry an unsubscribe link and header. Turn this off for a distribution list, where one reader would otherwise unsubscribe everyone. Links from earlier emails stop working too.',
+        condition: (data) => (data as SubscriberData)?.type === 'email',
+      },
+    },
+    {
       name: 'ipAddress',
       type: 'text',
       label: 'IP Address',

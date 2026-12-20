@@ -1,6 +1,7 @@
 import type { BasePayload } from 'payload'
 import { sendBulkEmails, generateEmailHtml } from '@/delivery/email'
 import { sendBulkSms, formatSmsMessage } from '@/delivery/sms'
+import { unsubscribeUrlFor } from '@/delivery/unsubscribe'
 import { getServerUrl } from '@/lib/utils'
 import type { Setting, EmailSetting, SmsSetting, Subscriber, Media } from '@/payload-types'
 
@@ -104,9 +105,7 @@ export async function sendNotificationFromCollectionHandler({ input, req }: Task
       errors.push('SMTP not configured')
     } else {
       const emails = emailSubscribers.map((subscriber) => {
-        const unsubscribeUrl = subscriber.unsubscribeToken
-          ? `${siteUrl}/unsubscribe/${subscriber.unsubscribeToken}`
-          : `${siteUrl}/unsubscribe`
+        const unsubscribeUrl = unsubscribeUrlFor(subscriber, emailSettings, siteUrl)
 
         const html = generateEmailHtml({
           siteName,

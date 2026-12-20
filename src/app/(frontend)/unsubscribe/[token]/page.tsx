@@ -3,6 +3,7 @@ import config from '@payload-config'
 import type { Metadata } from 'next'
 import { UnsubscribeClient } from './UnsubscribeClient'
 import type { Setting } from '@/payload-types'
+import { canUnsubscribe } from '@/delivery/unsubscribe'
 
 export const dynamic = 'force-dynamic'
 
@@ -52,6 +53,17 @@ export default async function UnsubscribePage({ params }: UnsubscribePageProps) 
       <UnsubscribeClient
         siteName={siteName}
         status="not-found"
+        token={token}
+      />
+    )
+  }
+
+  const emailSettings = await payload.findGlobal({ slug: 'email-settings' })
+  if (!canUnsubscribe(subscriber, emailSettings)) {
+    return (
+      <UnsubscribeClient
+        siteName={siteName}
+        status="managed"
         token={token}
       />
     )

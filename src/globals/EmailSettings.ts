@@ -22,6 +22,16 @@ export const EmailSettings: GlobalConfig = {
       },
     },
     {
+      name: 'unsubscribeLinks',
+      type: 'checkbox',
+      defaultValue: true,
+      label: 'Include unsubscribe links',
+      admin: {
+        description:
+          'Adds an unsubscribe link and the List-Unsubscribe header to every notification email. Only turn this off when all recipients are managed by you, for example internal distribution lists. It can also be turned off for a single subscriber instead.',
+      },
+    },
+    {
       type: 'collapsible',
       label: 'SMTP Configuration',
       admin: {
