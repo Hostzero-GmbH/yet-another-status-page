@@ -26,6 +26,7 @@ import {
   ServiceGroups,
   Services,
   Subscribers,
+  SubscriberGroups,
   Users,
 } from '@/collections'
 
@@ -114,6 +115,7 @@ export default buildConfig({
     // Notification collections
     Notifications,
     Subscribers,
+    SubscriberGroups,
     // Admin collections
     Users,
     Media,

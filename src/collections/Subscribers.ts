@@ -190,6 +190,17 @@ export const Subscribers: CollectionConfig = {
       },
     },
     {
+      name: 'groups',
+      type: 'relationship',
+      relationTo: 'subscriber-groups',
+      hasMany: true,
+      label: 'Groups',
+      admin: {
+        description:
+          'A notification can be sent to chosen groups instead of all subscribers. A subscriber without a group only gets notifications sent to all subscribers.',
+      },
+    },
+    {
       name: 'allowUnsubscribe',
       type: 'checkbox',
       defaultValue: true,

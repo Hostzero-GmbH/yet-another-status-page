@@ -44,6 +44,7 @@ Users can subscribe via the public status page:
 | Active | Whether to receive notifications |
 | Verification Token | Auto-generated token for verification |
 | Unsubscribe Token | Auto-generated token for unsubscribe links |
+| Groups | Subscriber groups this subscriber belongs to (see [Subscriber Groups](#subscriber-groups)) |
 | Can unsubscribe | Whether emails to this subscriber carry an unsubscribe link (email only, on by default) |
 
 ## Active vs Inactive
@@ -92,6 +93,24 @@ opt out of mail sent to the public.
 
 People who subscribe through the status page always get an unsubscribe link, unless the
 global switch is off.
+
+## Subscriber Groups
+
+By default a notification goes to every active subscriber. With groups you can send one to
+some of them, for example only to developers.
+
+1. Go to **Notifications → Subscriber Groups** and create a group. It has a name and an
+   optional description. The group page lists its members.
+2. Open a subscriber and choose the groups under **Groups**. A subscriber can be in several
+   groups.
+3. On an incident, a maintenance or a notification, set **Notify** to **Selected groups and
+   subscribers** and pick the groups. See [Choosing who is notified](notifications.md#choosing-who-is-notified).
+
+Groups are assigned in the admin only. People who subscribe on the status page are in no
+group, so they get the notifications that go to all subscribers and no others.
+
+If you delete a group, it is removed from its subscribers and from every incident,
+maintenance and notification that named it.
 
 ## Phone Number Format
 

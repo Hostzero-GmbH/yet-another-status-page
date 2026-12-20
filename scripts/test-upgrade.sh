@@ -108,6 +108,9 @@ check "a visitor cannot create a page" "$(status -X POST -H 'Content-Type: appli
   -d '{"title":"x","type":"page","slug":"visitor-page","_status":"published"}')" 403
 check "a visitor cannot read incident templates" "$(status "$URL/api/incident-templates")" 403
 check "a visitor cannot read maintenance templates" "$(status "$URL/api/maintenance-templates")" 403
+check "a visitor cannot read subscriber groups" "$(status "$URL/api/subscriber-groups")" 403
+check "a visitor does not see who an incident notifies" "$(curl -s "$URL/api/incidents?limit=1" | grep -c '"audience"')" 0
+check "an editor sees who an incident notifies" "$(curl -s -H "Authorization: JWT $TOKEN" "$URL/api/incidents?limit=1" | grep -c '"audience"')" 1
 check "a visitor cannot change the settings" "$(status -X POST -H 'Content-Type: application/json' "$URL/api/globals/settings" \
   -d '{"customCss":"body{display:none}"}')" 403
 

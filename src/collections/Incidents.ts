@@ -4,6 +4,9 @@ import { resolveLabels } from '@/core/labels'
 import { createIncidentNotificationDraft, type IncidentNotificationDraft } from '@/delivery/notificationDrafts'
 import { generateShortId } from '@/lib/shortId'
 import { applyTemplateField } from './fields/applyTemplate'
+import { audienceFields } from './fields/audience'
+import { authenticatedOrTestField } from '@/lib/access'
+import { resolveAudience } from '@/delivery/recipients'
 import {
   incidentAffectedServicesField,
   incidentTitleField,
@@ -62,6 +65,7 @@ export const Incidents: CollectionConfig = {
       }),
     },
     incidentAffectedServicesField,
+    ...audienceFields({ description: 'Who gets the notifications for this incident. Each notification draft starts with this audience and can still be changed there.', read: authenticatedOrTestField }),
     {
       name: 'updates',
       type: 'array',
@@ -141,6 +145,7 @@ export const Incidents: CollectionConfig = {
             isInitial: true,
             updateIndex: 0,
             message: firstUpdate.message,
+            audience: resolveAudience(doc),
           }
           
           // Defer execution to after transaction commits
@@ -165,6 +170,7 @@ export const Incidents: CollectionConfig = {
               isInitial: false,
               updateIndex: index,
               message: update.message,
+              audience: resolveAudience(doc),
             }
             
             // Defer execution to after transaction commits

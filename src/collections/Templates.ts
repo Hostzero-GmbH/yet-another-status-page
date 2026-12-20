@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 import { authenticatedOrTest } from '@/lib/access'
+import { audienceFields } from './fields/audience'
 import {
   incidentAffectedServicesField,
   incidentTitleField,
@@ -64,6 +65,7 @@ export const IncidentTemplates = templateCollection({
   fields: [
     optional(incidentTitleField),
     incidentAffectedServicesField,
+    ...audienceFields({ description: 'Applying the template sets this audience on the new incident. Leave it on all subscribers to keep whatever the form has.' }),
     {
       name: 'updates',
       type: 'array',
@@ -85,6 +87,7 @@ export const MaintenanceTemplates = templateCollection({
     optional(maintenanceTitleField),
     maintenanceDescriptionField,
     maintenanceAffectedServicesField,
+    ...audienceFields({ description: 'Applying the template sets this audience on the new maintenance. Leave it on all subscribers to keep whatever the form has.' }),
     maintenanceDurationField,
     maintenanceScheduleFlagsRow,
   ],

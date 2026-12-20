@@ -113,12 +113,37 @@ You can customize SMS message templates in **Configuration → SMS Settings** un
 
 Configure **Title Max Length** and **Message Max Length** to control how content is truncated to fit SMS limits.
 
+## Choosing who is notified
+
+Every incident, maintenance and notification has a **Notify** setting:
+
+- **All subscribers** (the default) sends to every active subscriber.
+- **Selected groups and subscribers** sends to the members of the
+  [subscriber groups](subscribers.md#subscriber-groups) you pick, plus any subscribers you
+  pick one by one. Someone who is in two chosen groups, or chosen both ways, gets one
+  message. Nobody else is notified.
+
+Set it on the incident or maintenance. Each draft created for it, for the first notification
+and for every later update, starts with that audience. You can still change the audience on
+a single draft before sending, for example to tell everyone once an outage is resolved.
+Changing the setting on the incident later applies to new drafts only.
+
+Only active subscribers are notified, and only on the channel of the notification.
+
+A selected audience needs at least one group or subscriber. If the groups of a draft are
+deleted and nothing is left, the draft shows 0 recipients and cannot be sent until you
+choose an audience again. It is never sent to all subscribers instead.
+
+Visitors cannot see who an incident or maintenance notifies. The setting is left out of the
+public API.
+
 ## Recipient Count
 
 The notification form shows the estimated recipient count based on:
 
 - Selected channel (Email/SMS/Both)
-- Active subscribers matching that channel
+- The audience under **Notify**
+- Active subscribers matching both
 
 After sending, it shows the actual number of recipients.
 

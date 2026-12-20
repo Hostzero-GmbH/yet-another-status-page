@@ -8,6 +8,7 @@ import * as migration_20261208_100000_add_users_sub from './20261208_100000_add_
 import * as migration_20261220_092823_composable_pages from './20261220_092823_composable_pages';
 import * as migration_20261220_093907_incident_maintenance_templates from './20261220_093907_incident_maintenance_templates';
 import * as migration_20261220_100209_optional_unsubscribe from './20261220_100209_optional_unsubscribe';
+import * as migration_20261220_102824_notification_audiences from './20261220_102824_notification_audiences';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261220_100209_optional_unsubscribe.up,
     down: migration_20261220_100209_optional_unsubscribe.down,
-    name: '20261220_100209_optional_unsubscribe'
+    name: '20261220_100209_optional_unsubscribe',
+  },
+  {
+    up: migration_20261220_102824_notification_audiences.up,
+    down: migration_20261220_102824_notification_audiences.down,
+    name: '20261220_102824_notification_audiences'
   },
 ];

@@ -69,6 +69,12 @@ fills in and how (no row ids, fresh dates, never a status). The collections in
 maintenances through `src/collections/fields/`. The admin control only merges those values
 into the open form.
 
+Who gets a notification is decided in `src/delivery/recipients.ts`. It turns the audience of
+a notification (all subscribers, or chosen groups and subscribers) into one subscriber query.
+Sending and the recipient count on a draft both use it. The audience fields are defined once
+in `src/collections/fields/audience.ts` and used by incidents, maintenances, their templates
+and notifications, so a draft can take the audience of its incident unchanged.
+
 Imports point one way. `core/` imports nothing from the other layers, `delivery/` does not
 import blocks or components, and the components in `src/components/status/` take props and
 do not load data. The one place a collection reaches into `blocks/` is the Pages collection,

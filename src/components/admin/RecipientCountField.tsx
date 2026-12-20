@@ -13,6 +13,17 @@ export const RecipientCountField: React.FC = () => {
   const statusField = useField<string>({ path: 'status' })
   const recipientCountField = useField<number>({ path: 'recipientCount' })
 
+  const audienceField = useField<string>({ path: 'audience' })
+  const groupsField = useField<Array<number | string | { id: number | string }>>({ path: 'audienceGroups' })
+  const subscribersField = useField<Array<number | string | { id: number | string }>>({ path: 'audienceSubscribers' })
+  const idList = (value: unknown) =>
+    (Array.isArray(value) ? value : [])
+      .map((item) => (item && typeof item === 'object' ? (item as { id: number | string }).id : item))
+      .join(',')
+  const audience = audienceField.value === 'selected' ? 'selected' : 'all'
+  const groups = idList(groupsField.value)
+  const subscribers = idList(subscribersField.value)
+
   const channel = channelField.value || 'both'
   const status = statusField.value || 'draft'
   const savedCount = recipientCountField.value
@@ -30,7 +41,8 @@ export const RecipientCountField: React.FC = () => {
     const fetchCount = async () => {
       setLoading(true)
       try {
-        const response = await fetch(`/api/subscribers/count?channel=${channel}`)
+        const query = new URLSearchParams({ channel, audience, groups, subscribers })
+        const response = await fetch(`/api/subscribers/count?${query}`)
         if (response.ok) {
           const data = await response.json()
           setCount(data.count)
@@ -43,7 +55,7 @@ export const RecipientCountField: React.FC = () => {
     }
 
     fetchCount()
-  }, [channel, isSent, savedCount])
+  }, [channel, audience, groups, subscribers, isSent, savedCount])
 
   return (
     <div className="recipient-count-field">

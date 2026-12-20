@@ -7,11 +7,11 @@
 export const templateTargets = {
   incidents: {
     templates: 'incident-templates',
-    fields: ['title', 'affectedServices', 'updates'],
+    fields: ['title', 'affectedServices', 'audience', 'audienceGroups', 'audienceSubscribers', 'updates'],
   },
   maintenances: {
     templates: 'maintenance-templates',
-    fields: ['title', 'description', 'affectedServices', 'duration', 'autoStartOnSchedule', 'autoCompleteOnSchedule'],
+    fields: ['title', 'description', 'affectedServices', 'audience', 'audienceGroups', 'audienceSubscribers', 'duration', 'autoStartOnSchedule', 'autoCompleteOnSchedule'],
   },
 } as const
 
@@ -20,6 +20,8 @@ export type TemplatedCollection = keyof typeof templateTargets
 export function isTemplatedCollection(slug: unknown): slug is TemplatedCollection {
   return typeof slug === 'string' && slug in templateTargets
 }
+
+const audienceFieldNames: readonly string[] = ['audience', 'audienceGroups', 'audienceSubscribers']
 
 const isEmpty = (value: unknown): boolean =>
   value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)
@@ -33,6 +35,7 @@ const toId = (value: unknown): unknown =>
  * - Only the fields listed for the collection are taken, never status, ids or dates of
  *   the template itself.
  * - Empty template fields are left out, so they do not wipe what is already in the form.
+ * - A chosen audience is taken as a whole; "all subscribers" leaves the form as it is.
  * - Update rows are rebuilt: a row id copied from the template would collide the second
  *   time the template is used, and an update is posted now, not when the template was written.
  */
@@ -45,6 +48,15 @@ export function templateValues(
 
   for (const field of templateTargets[collection].fields) {
     const value = template[field]
+
+    // The audience is one setting made of three fields. A template that notifies all
+    // subscribers (the default) says nothing; one with a chosen audience sets all three.
+    if (audienceFieldNames.includes(field)) {
+      if (template.audience !== 'selected') continue
+      values[field] = field === 'audience' ? 'selected' : ((value as unknown[] | null | undefined) ?? []).map(toId)
+      continue
+    }
+
     if (isEmpty(value)) continue
 
     if (field === 'affectedServices') {

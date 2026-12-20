@@ -6,6 +6,12 @@
  * hook that triggers it still runs inside the transaction that writes the document.
  */
 import { getServerUrl } from '@/lib/utils'
+import type { BasePayload } from 'payload'
+import type { Notification } from '@/payload-types'
+import type { ResolvedAudience } from './recipients'
+
+// Same values; Payload's generated type wants numeric ids
+type NotificationAudience = Pick<Notification, 'audience' | 'audienceGroups' | 'audienceSubscribers'>
 
 // Deferred notification creation data
 export interface IncidentNotificationDraft {
@@ -15,7 +21,29 @@ export interface IncidentNotificationDraft {
   statusLabel: string
   isInitial: boolean
   updateIndex: number
+  /** Who the incident or maintenance notifies; the draft starts with it */
+  audience?: ResolvedAudience
   message: string
+}
+
+/**
+ * A draft is requested from a hook that still runs inside the transaction writing the
+ * incident or maintenance. Until that transaction commits, no other connection sees the
+ * document and a draft pointing at it cannot be stored. Wait for it instead of hoping the
+ * commit wins the race, which it does not always do on a busy server. A document that
+ * never appears was rolled back and gets no draft.
+ */
+async function waitForDocument(
+  payload: BasePayload,
+  collection: 'incidents' | 'maintenances',
+  id: number | string,
+): Promise<boolean> {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const doc = await payload.findByID({ collection, id, depth: 0, disableErrors: true }).catch(() => null)
+    if (doc) return true
+    await new Promise((resolve) => setTimeout(resolve, 50 + attempt * 10))
+  }
+  return false
 }
 
 // Helper to interpolate template placeholders
@@ -30,7 +58,12 @@ export async function createIncidentNotificationDraft(data: IncidentNotification
     const { getPayload } = await import('payload')
     const config = (await import('@payload-config')).default
     const payload = await getPayload({ config })
-    
+
+    if (!(await waitForDocument(payload, 'incidents', data.docId))) {
+      console.error(`[Incidents] No notification draft: incident ${data.docId} was not saved`)
+      return
+    }
+
     // Fetch settings
     const settings = await payload.findGlobal({ slug: 'settings' })
     const smsSettings = await payload.findGlobal({ slug: 'sms-settings' })
@@ -83,6 +116,7 @@ export async function createIncidentNotificationDraft(data: IncidentNotification
         updateIndex: data.updateIndex,
         channel: 'both',
         status: 'draft',
+        ...(data.audience as NotificationAudience | undefined),
         subject: `[${data.statusLabel}] ${data.title}`,
         emailBody,
         smsBody,
@@ -102,6 +136,8 @@ export interface MaintenanceNotificationDraft {
   statusLabel: string
   isUpdate: boolean
   updateIndex: number
+  /** Who the incident or maintenance notifies; the draft starts with it */
+  audience?: ResolvedAudience
   startTimeStr: string | null
   endTimeStr: string | null
   duration: string | undefined
@@ -115,7 +151,12 @@ export async function createMaintenanceNotificationDraft(data: MaintenanceNotifi
     const { getPayload } = await import('payload')
     const config = (await import('@payload-config')).default
     const payload = await getPayload({ config })
-    
+
+    if (!(await waitForDocument(payload, 'maintenances', data.docId))) {
+      console.error(`[Maintenances] No notification draft: maintenance ${data.docId} was not saved`)
+      return
+    }
+
     // Fetch settings
     const settings = await payload.findGlobal({ slug: 'settings' })
     const smsSettings = await payload.findGlobal({ slug: 'sms-settings' })
@@ -178,6 +219,7 @@ export async function createMaintenanceNotificationDraft(data: MaintenanceNotifi
         updateIndex: data.updateIndex,
         channel: 'both',
         status: 'draft',
+        ...(data.audience as NotificationAudience | undefined),
         subject: data.isUpdate ? `[Maintenance ${data.statusLabel}] ${data.title}` : `[Scheduled Maintenance] ${data.title}`,
         emailBody,
         smsBody,

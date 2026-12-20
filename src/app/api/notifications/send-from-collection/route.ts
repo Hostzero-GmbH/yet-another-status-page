@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import { headers } from 'next/headers'
 import config from '@payload-config'
 import { getServerUrl } from '@/lib/utils'
+import { audienceIsEmpty, emptyAudienceMessage } from '@/delivery/recipients'
 import type { Notification, Incident, Maintenance } from '@/payload-types'
 
 interface SendRequest {
@@ -61,6 +62,12 @@ export async function POST(request: NextRequest) {
         { error: 'Notification is currently being processed' },
         { status: 400 }
       )
+    }
+
+    // A chosen audience that has become empty (its groups were deleted) reaches nobody.
+    // Refuse instead of sending to no one, or worse, to everyone.
+    if (audienceIsEmpty(notification)) {
+      return NextResponse.json({ error: `This notification has no recipients. ${emptyAudienceMessage}` }, { status: 400 })
     }
 
     // Get the related item for the permalink

@@ -33,6 +33,7 @@ The admin panel is organized into sections:
 
 - **Notifications** - Manage and send notifications
 - **Subscribers** - Manage subscriber list
+- **Subscriber Groups** - Named sets of subscribers that a notification can be sent to
 
 ### Admin
 

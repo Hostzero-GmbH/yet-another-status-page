@@ -12,7 +12,11 @@ https://your-status-page.com/api
 
 ## Authentication
 
-Reads of the status collections (`services`, `service-groups`, `incidents`, `maintenances`), of published `pages` and of the `settings` global are public. Page drafts and versions require authentication. All writes, and reads of `subscribers`, `users`, `notifications`, `incident-templates` and `maintenance-templates`, require authentication via:
+Reads of the status collections (`services`, `service-groups`, `incidents`, `maintenances`), of published `pages` and of the `settings` global are public. Page drafts and versions require authentication. All writes, and reads of `subscribers`, `subscriber-groups`, `users`, `notifications`, `incident-templates` and `maintenance-templates`, require authentication.
+
+On `incidents` and `maintenances`, the fields `audience`, `audienceGroups` and `audienceSubscribers` (who is notified) are only returned to authenticated requests, and only those can filter or sort by them.
+
+Authenticate via:
 
 - Session cookie (from admin login)
 - API key (for scripts, CI and other non-interactive clients)

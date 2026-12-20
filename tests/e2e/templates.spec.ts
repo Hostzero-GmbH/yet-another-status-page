@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { logIn } from '../utils/admin-login'
 import { createService, createServiceGroup } from '../utils/payload-helpers'
 
 /**
@@ -11,9 +12,6 @@ import { createService, createServiceGroup } from '../utils/payload-helpers'
 const API = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000'
 const ADMIN_TIMEOUT = 180_000
 
-// A user that only exists in the throwaway test database
-const editor = { email: 'templates-e2e@example.test', password: 'templates-e2e-only-1' }
-
 async function api(method: string, path: string, body?: unknown) {
   const response = await fetch(`${API}/api${path}`, {
     method,
@@ -21,14 +19,6 @@ async function api(method: string, path: string, body?: unknown) {
     body: body ? JSON.stringify(body) : undefined,
   })
   return { status: response.status, json: await response.json() }
-}
-
-/** Logs the browser in by cookie. The first user registers, later runs log in. */
-async function logIn(page: Page) {
-  let result = await api('POST', '/users/first-register', editor)
-  if (!result.json.token) result = await api('POST', '/users/login', editor)
-  expect(result.json.token, JSON.stringify(result.json)).toBeTruthy()
-  await page.context().addCookies([{ name: 'payload-token', value: result.json.token, url: API }])
 }
 
 async function applyTemplate(page: Page, collection: string, name: string) {

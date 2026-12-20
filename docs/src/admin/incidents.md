@@ -9,6 +9,7 @@ Incidents represent unplanned service disruptions or issues affecting your infra
 3. Fill in the incident details:
    - **Title** - Brief description (e.g., "API Gateway Latency Issues")
    - **Affected Services** - Select impacted services
+   - **Notify** - All subscribers, or selected groups and subscribers (see [Choosing who is notified](notifications.md#choosing-who-is-notified))
    - **Updates** - Add the first update with its status and a message
 4. Click **Save**
 
@@ -64,7 +65,7 @@ A new notification draft is automatically created for each update.
 
 If you write the same kind of incident again and again, save it as a template under
 **Status → Incident Templates**. A template has a name and any of these: a title, affected
-services, and updates with a status and a message. Every field except the name is optional.
+services, an audience under **Notify**, and updates with a status and a message. Every field except the name is optional.
 
 To use one, start a new incident, pick the template under **Start from a template** and
 click **Apply template**. The form is filled in and nothing is saved yet, so you can still

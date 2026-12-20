@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
+import { countRecipients } from '@/delivery/recipients'
+import { audienceFields } from './fields/audience'
 
 export const notificationChannelOptions = [
   { label: 'Email', value: 'email' },
@@ -38,30 +40,7 @@ export const Notifications: CollectionConfig = {
         // For drafts/scheduled, compute estimated recipient count
         if (doc.status === 'draft' || doc.status === 'scheduled') {
           try {
-            const channel = doc.channel || 'both'
-            let count = 0
-
-            if (channel === 'email' || channel === 'both') {
-              const emailCount = await req.payload.count({
-                collection: 'subscribers',
-                where: {
-                  type: { equals: 'email' },
-                  active: { equals: true },
-                },
-              })
-              count += emailCount.totalDocs
-            }
-
-            if (channel === 'sms' || channel === 'both') {
-              const smsCount = await req.payload.count({
-                collection: 'subscribers',
-                where: {
-                  type: { equals: 'sms' },
-                  active: { equals: true },
-                },
-              })
-              count += smsCount.totalDocs
-            }
+            const count = await countRecipients(req.payload, doc, doc.channel || 'both')
 
             // Return with estimated count
             return {
@@ -145,6 +124,10 @@ export const Notifications: CollectionConfig = {
         },
       ],
     },
+    ...audienceFields({
+      description:
+        'Who gets this notification. A draft starts with the audience of its incident or maintenance.',
+    }),
     {
       name: 'subject',
       type: 'text',

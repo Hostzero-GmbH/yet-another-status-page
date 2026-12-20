@@ -4,6 +4,9 @@ import { maintenanceStatusOptions, resolveScheduledStatus, type MaintenanceStatu
 import { createMaintenanceNotificationDraft, type MaintenanceNotificationDraft } from '@/delivery/notificationDrafts'
 import { generateShortId } from '@/lib/shortId'
 import { applyTemplateField } from './fields/applyTemplate'
+import { audienceFields } from './fields/audience'
+import { authenticatedOrTestField } from '@/lib/access'
+import { resolveAudience } from '@/delivery/recipients'
 import {
   maintenanceAffectedServicesField,
   maintenanceDescriptionField,
@@ -100,6 +103,7 @@ export const Maintenances: CollectionConfig = {
     },
     maintenanceDescriptionField,
     maintenanceAffectedServicesField,
+    ...audienceFields({ description: 'Who gets the notifications for this maintenance. Each notification draft starts with this audience and can still be changed there.', read: authenticatedOrTestField }),
     {
       name: 'scheduledStartAt',
       type: 'date',
@@ -251,6 +255,7 @@ export const Maintenances: CollectionConfig = {
             startTimeStr,
             endTimeStr,
             duration: doc.duration,
+            audience: resolveAudience(doc),
           }
           
           // Defer execution to after transaction commits
@@ -281,6 +286,7 @@ export const Maintenances: CollectionConfig = {
               endTimeStr,
               duration: doc.duration,
               message: update.message,
+              audience: resolveAudience(doc),
             }
             
             // Defer execution to after transaction commits
