@@ -89,28 +89,24 @@ export async function seedDemoData(payload: Payload) {
     const fs = await import('fs')
     const path = await import('path')
     
-    const logoPath = path.join(process.cwd(), 'public', 'yasp-logo.svg')
     const faviconPath = path.join(process.cwd(), 'public', 'default-favicon.png')
-    
-    let logoMedia = null
-    let faviconMedia = null
-    
-    if (fs.existsSync(logoPath)) {
-      const logoBuffer = fs.readFileSync(logoPath)
-      logoMedia = await payload.create({
+
+    // The logo with white letters is for the dark theme, the one with dark letters for the light theme
+    const uploadLogo = async (name: string, alt: string) => {
+      const logoPath = path.join(process.cwd(), 'public', name)
+      if (!fs.existsSync(logoPath)) return null
+      const data = fs.readFileSync(logoPath)
+      return payload.create({
         collection: 'media',
-        data: {
-          alt: 'YASP Logo',
-        },
-        file: {
-          data: logoBuffer,
-          mimetype: 'image/svg+xml',
-          name: 'yasp-logo.svg',
-          size: logoBuffer.length,
-        },
+        data: { alt },
+        file: { data, mimetype: 'image/svg+xml', name, size: data.length },
       })
     }
-    
+    const logoDark = await uploadLogo('yasp-logo.svg', 'YASP Logo')
+    const logoLight = (await uploadLogo('yasp-logo-light.svg', 'YASP Logo')) ?? logoDark
+
+    let faviconMedia = null
+
     if (fs.existsSync(faviconPath)) {
       const faviconBuffer = fs.readFileSync(faviconPath)
       faviconMedia = await payload.create({
@@ -131,8 +127,8 @@ export async function seedDemoData(payload: Payload) {
     await resetGlobal(payload, 'settings', {
       siteName: 'YASP Demo',
       siteDescription: 'Live demo of Yet Another Status Page - Try all features!',
-      logoLight: logoMedia?.id ?? null,
-      logoDark: logoMedia?.id ?? null,
+      logoLight: logoLight?.id ?? null,
+      logoDark: logoDark?.id ?? null,
       favicon: faviconMedia?.id ?? null,
     })
     await resetGlobal(payload, 'email-settings')
