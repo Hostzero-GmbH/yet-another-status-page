@@ -10,9 +10,13 @@ Incidents represent unplanned service disruptions or issues affecting your infra
    - **Title** - Brief description (e.g., "API Gateway Latency Issues")
    - **Affected Services** - Select impacted services
    - **Impact on affected services** - Optional. Sets the status of those services (see [Service status](#service-status))
-   - **Notify** - All subscribers, or selected groups and subscribers (see [Choosing who is notified](notifications.md#choosing-who-is-notified))
-   - **Updates** - Add the first update with its status and a message
+   - **Updates** - The first update is already there. Write its message and change its status if needed
 4. Click **Save**
+
+That is all a simple incident needs. Two more things are there when you want them:
+
+- **Start from a template** - A row at the top of the form that fills it from saved values. It only appears once you have created a template (see [Templates](#templates)).
+- **More options** - Folded at the end of the form. It holds **Notify**: all subscribers, or selected groups and subscribers (see [Choosing who is notified](notifications.md#choosing-who-is-notified)). The header shows when a chosen audience is set, also while it is folded.
 
 The incident's status is not set directly. It is always the status of its latest update.
 
@@ -86,7 +90,7 @@ If you write the same kind of incident again and again, save it as a template un
 **Status → Incident Templates**. A template has a name and any of these: a title, affected
 services, an impact, an audience under **Notify**, and updates with a status and a message. Every field except the name is optional.
 
-To use one, start a new incident, pick the template under **Start from a template** and
+To use one, start a new incident, pick the template under **Start from a template** at the top of the form and
 click **Apply template**. The form is filled in and nothing is saved yet, so you can still
 change every field. Fields that the template leaves empty keep what you had typed.
 

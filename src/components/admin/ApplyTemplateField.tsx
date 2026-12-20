@@ -77,13 +77,16 @@ export function ApplyTemplateField() {
     }
   }
 
+  // Without templates there is nothing to offer, so the form stays as short as it can be.
+  // Templates are created under Status > Incident Templates and Maintenance Templates.
   const hasTemplates = Boolean(templates && templates.length > 0)
+  if (!hasTemplates && !error) return null
 
   return (
-    <div className="field-type" style={{ marginBottom: 'var(--base)' }}>
-      <FieldLabel label="Start from a template" htmlFor="field-applyTemplate" />
-      {hasTemplates ? (
+    <div className="field-type apply-template" style={{ marginBottom: 'var(--base)' }}>
+      {hasTemplates && (
         <div style={{ display: 'flex', gap: 'calc(var(--base) / 2)', alignItems: 'center' }}>
+          <FieldLabel label="Start from a template" htmlFor="field-applyTemplate" />
           <div style={{ flex: 1 }}>
             <SelectInput
               path="applyTemplate"
@@ -98,19 +101,6 @@ export function ApplyTemplateField() {
             {busy ? 'Applying…' : 'Apply template'}
           </Button>
         </div>
-      ) : (
-        !error && (
-          <p className="field-description" style={{ margin: 0 }}>
-            {templates === null ? (
-              'Loading templates…'
-            ) : (
-              <>
-                No templates yet. <a href={`/admin/collections/${templateSlug}/create`}>Create one</a> to reuse titles,
-                affected services and texts.
-              </>
-            )}
-          </p>
-        )
       )}
       {applied && !error && (
         <p className="field-description" role="status" style={{ margin: 'calc(var(--base) / 4) 0 0' }}>

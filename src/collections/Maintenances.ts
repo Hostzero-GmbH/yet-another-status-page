@@ -3,6 +3,7 @@ import { resolveLabels } from '@/core/labels'
 import { maintenanceStatusOptions, resolveScheduledStatus, type MaintenanceStatus } from '@/core/maintenances'
 import { createMaintenanceNotificationDraft, type MaintenanceNotificationDraft } from '@/delivery/notificationDrafts'
 import { generateShortId } from '@/lib/shortId'
+import { moreOptions } from './fields/moreOptions'
 import { applyTemplateField } from './fields/applyTemplate'
 import { audienceFields } from './fields/audience'
 import { authenticatedOrTestField } from '@/lib/access'
@@ -103,7 +104,6 @@ export const Maintenances: CollectionConfig = {
     },
     maintenanceDescriptionField,
     maintenanceAffectedServicesField,
-    ...audienceFields({ description: 'Who gets the notifications for this maintenance. Each notification draft starts with this audience and can still be changed there.', read: authenticatedOrTestField }),
     {
       name: 'scheduledStartAt',
       type: 'date',
@@ -135,7 +135,6 @@ export const Maintenances: CollectionConfig = {
         readOnly: true,
       },
     },
-    maintenanceScheduleFlagsRow,
     {
       name: 'updates',
       type: 'array',
@@ -172,6 +171,10 @@ export const Maintenances: CollectionConfig = {
         },
       ],
     },
+    moreOptions([
+      ...audienceFields({ description: 'Who gets the notifications for this maintenance. Each notification draft starts with this audience and can still be changed there.', read: authenticatedOrTestField }),
+      maintenanceScheduleFlagsRow,
+    ]),
   ],
   hooks: {
     beforeChange: [

@@ -218,7 +218,7 @@ export interface Incident {
    */
   shortId?: string | null;
   /**
-   * Automatically synced from the latest update
+   * The status of the latest update
    */
   status: 'investigating' | 'identified' | 'monitoring' | 'resolved';
   /**
@@ -233,18 +233,6 @@ export interface Incident {
    * Sets the status of the affected services while this incident is open. When it is resolved, each service goes back to Operational, unless another open incident still affects it. Leave empty to set service status by hand.
    */
   impact?: ('degraded' | 'partial' | 'major') | null;
-  /**
-   * Who gets the notifications for this incident. Each notification draft starts with this audience and can still be changed there.
-   */
-  audience?: ('all' | 'selected') | null;
-  /**
-   * Every active subscriber in these groups is notified
-   */
-  audienceGroups?: (number | SubscriberGroup)[] | null;
-  /**
-   * Notified in addition to the groups. A subscriber who is also in a chosen group gets one message.
-   */
-  audienceSubscribers?: (number | Subscriber)[] | null;
   /**
    * Timeline of updates for this incident. At least one update is required.
    */
@@ -263,6 +251,18 @@ export interface Incident {
     createdAt: string;
     id?: string | null;
   }[];
+  /**
+   * Who gets the notifications for this incident. Each notification draft starts with this audience and can still be changed there.
+   */
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every active subscriber in these groups is notified
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * Notified in addition to the groups. A subscriber who is also in a chosen group gets one message.
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -381,18 +381,6 @@ export interface Maintenance {
    */
   affectedServices?: (number | Service)[] | null;
   /**
-   * Who gets the notifications for this maintenance. Each notification draft starts with this audience and can still be changed there.
-   */
-  audience?: ('all' | 'selected') | null;
-  /**
-   * Every active subscriber in these groups is notified
-   */
-  audienceGroups?: (number | SubscriberGroup)[] | null;
-  /**
-   * Notified in addition to the groups. A subscriber who is also in a chosen group gets one message.
-   */
-  audienceSubscribers?: (number | Subscriber)[] | null;
-  /**
    * When the maintenance is scheduled to start
    */
   scheduledStartAt: string;
@@ -408,14 +396,6 @@ export interface Maintenance {
    * Derived from the latest entry in Updates, or auto-transitioned by schedule. Post an update to change status.
    */
   status: 'upcoming' | 'in_progress' | 'completed' | 'cancelled';
-  /**
-   * Automatically set to "In Progress" when start time is reached
-   */
-  autoStartOnSchedule?: boolean | null;
-  /**
-   * Automatically set to "Completed" when end time is reached
-   */
-  autoCompleteOnSchedule?: boolean | null;
   /**
    * Optional timeline of updates for this maintenance
    */
@@ -436,6 +416,26 @@ export interface Maintenance {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Who gets the notifications for this maintenance. Each notification draft starts with this audience and can still be changed there.
+   */
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every active subscriber in these groups is notified
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * Notified in addition to the groups. A subscriber who is also in a chosen group gets one message.
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
+  /**
+   * Automatically set to "In Progress" when start time is reached
+   */
+  autoStartOnSchedule?: boolean | null;
+  /**
+   * Automatically set to "Completed" when end time is reached
+   */
+  autoCompleteOnSchedule?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1061,9 +1061,6 @@ export interface IncidentsSelect<T extends boolean = true> {
   resolvedAt?: T;
   affectedServices?: T;
   impact?: T;
-  audience?: T;
-  audienceGroups?: T;
-  audienceSubscribers?: T;
   updates?:
     | T
     | {
@@ -1072,6 +1069,9 @@ export interface IncidentsSelect<T extends boolean = true> {
         createdAt?: T;
         id?: T;
       };
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1086,15 +1086,10 @@ export interface MaintenancesSelect<T extends boolean = true> {
   completedAt?: T;
   description?: T;
   affectedServices?: T;
-  audience?: T;
-  audienceGroups?: T;
-  audienceSubscribers?: T;
   scheduledStartAt?: T;
   scheduledEndAt?: T;
   duration?: T;
   status?: T;
-  autoStartOnSchedule?: T;
-  autoCompleteOnSchedule?: T;
   updates?:
     | T
     | {
@@ -1103,6 +1098,11 @@ export interface MaintenancesSelect<T extends boolean = true> {
         createdAt?: T;
         id?: T;
       };
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
+  autoStartOnSchedule?: T;
+  autoCompleteOnSchedule?: T;
   updatedAt?: T;
   createdAt?: T;
 }

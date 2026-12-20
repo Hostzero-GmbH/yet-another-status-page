@@ -10,11 +10,19 @@ Maintenances represent planned service interruptions or maintenance windows.
    - **Title** - Brief description (e.g., "Database Migration")
    - **Description** - Detailed explanation (optional)
    - **Affected Services** - Select impacted services
-   - **Notify** - All subscribers, or selected groups and subscribers (see [Choosing who is notified](notifications.md#choosing-who-is-notified))
    - **Scheduled Start** - When maintenance begins
    - **Scheduled End** - When maintenance ends (optional)
    - **Duration** - Human-readable duration (e.g., "~2 hours")
 4. Click **Save**
+
+Two more things are there when you want them. **Start from a template** is a row at the top
+of the form that fills it from saved values. It only appears once you have created a
+template (see [Templates](#templates)). **More options**, folded at the end of the form, holds:
+
+- **Notify** - All subscribers, or selected groups and subscribers (see [Choosing who is notified](notifications.md#choosing-who-is-notified))
+- **Auto-start** and **Auto-complete on schedule** - Both are on by default (see [Auto-Status Updates](#auto-status-updates))
+
+The header of the section shows which of these are in use, also while it is folded.
 
 A notification draft is automatically created when you save.
 

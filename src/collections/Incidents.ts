@@ -4,6 +4,7 @@ import { resolveLabels } from '@/core/labels'
 import { createIncidentNotificationDraft, type IncidentNotificationDraft } from '@/delivery/notificationDrafts'
 import { generateShortId } from '@/lib/shortId'
 import { syncServiceStatus } from './hooks/syncServiceStatus'
+import { moreOptions } from './fields/moreOptions'
 import { applyTemplateField } from './fields/applyTemplate'
 import { audienceFields } from './fields/audience'
 import { authenticatedOrTestField } from '@/lib/access'
@@ -17,6 +18,12 @@ import {
 } from './fields/incident'
 import { standardAccess } from '@/lib/access'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
+
+/**
+ * Short ID and resolved time are set by the system on save. On a new incident they would
+ * only be empty boxes, so they appear once it exists.
+ */
+const isSaved = (data: unknown) => Boolean((data as { id?: unknown } | undefined)?.id)
 
 export const Incidents: CollectionConfig = {
   slug: 'incidents',
@@ -39,6 +46,7 @@ export const Incidents: CollectionConfig = {
         position: 'sidebar',
         description: 'Auto-generated short ID for permalinks',
         readOnly: true,
+        condition: isSaved,
       },
     },
     {
@@ -51,8 +59,9 @@ export const Incidents: CollectionConfig = {
       label: 'Current Status',
       admin: {
         position: 'sidebar',
-        description: 'Automatically synced from the latest update',
+        description: 'The status of the latest update',
         readOnly: true,
+        components: { Field: '@/components/admin/IncidentStatusField#IncidentStatusField' },
       },
     },
     {
@@ -64,16 +73,18 @@ export const Incidents: CollectionConfig = {
         position: 'sidebar',
         description: 'When the incident was resolved',
         readOnly: true,
+        condition: isSaved,
       }),
     },
     incidentAffectedServicesField,
     incidentImpactField,
-    ...audienceFields({ description: 'Who gets the notifications for this incident. Each notification draft starts with this audience and can still be changed there.', read: authenticatedOrTestField }),
     {
       name: 'updates',
       type: 'array',
       required: true,
       minRows: 1,
+      // A new incident opens with its first update ready to be written
+      defaultValue: () => [{ status: 'investigating', createdAt: new Date().toISOString() }],
       label: 'Updates',
       admin: {
         description: 'Timeline of updates for this incident. At least one update is required.',
@@ -92,6 +103,9 @@ export const Incidents: CollectionConfig = {
         },
       ],
     },
+    moreOptions([
+      ...audienceFields({ description: 'Who gets the notifications for this incident. Each notification draft starts with this audience and can still be changed there.', read: authenticatedOrTestField }),
+    ]),
   ],
   hooks: {
     afterDelete: [
