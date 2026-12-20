@@ -7,6 +7,7 @@ import * as migration_20261208_090000_add_reset_password_requested_at from './20
 import * as migration_20261208_100000_add_users_sub from './20261208_100000_add_users_sub';
 import * as migration_20261220_092823_composable_pages from './20261220_092823_composable_pages';
 import * as migration_20261220_093907_incident_maintenance_templates from './20261220_093907_incident_maintenance_templates';
+import * as migration_20261220_100209_optional_unsubscribe from './20261220_100209_optional_unsubscribe';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261220_093907_incident_maintenance_templates.up,
     down: migration_20261220_093907_incident_maintenance_templates.down,
-    name: '20261220_093907_incident_maintenance_templates'
+    name: '20261220_093907_incident_maintenance_templates',
+  },
+  {
+    up: migration_20261220_100209_optional_unsubscribe.up,
+    down: migration_20261220_100209_optional_unsubscribe.down,
+    name: '20261220_100209_optional_unsubscribe'
   },
 ];

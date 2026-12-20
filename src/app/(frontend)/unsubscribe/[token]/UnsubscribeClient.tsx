@@ -6,7 +6,7 @@ import { CheckCircle, XCircle, AlertTriangle } from 'lucide-react'
 
 interface UnsubscribeClientProps {
   siteName: string
-  status: 'active' | 'already-unsubscribed' | 'not-found'
+  status: 'active' | 'already-unsubscribed' | 'not-found' | 'managed'
   token: string
   subscriberType?: string
   subscriberContact?: string | null
@@ -57,6 +57,21 @@ export function UnsubscribeClient({
             <p className="text-muted-foreground mb-6">
               This unsubscribe link is invalid or has expired. If you need to unsubscribe,
               please use the link from a recent notification email.
+            </p>
+          </>
+        )}
+
+        {status === 'managed' && (
+          <>
+            <div className="mx-auto w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
+              <AlertTriangle className="w-8 h-8 text-muted-foreground" />
+            </div>
+            <h1 className="text-2xl font-bold text-foreground mb-2">
+              Managed Subscription
+            </h1>
+            <p className="text-muted-foreground mb-6">
+              This subscription to {siteName} status updates is managed by an administrator
+              and cannot be ended here. Please contact your administrator.
             </p>
           </>
         )}

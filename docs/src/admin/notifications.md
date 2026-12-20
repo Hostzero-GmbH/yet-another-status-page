@@ -58,11 +58,11 @@ Email notifications include:
 - Subject line
 - Formatted HTML body
 - Call-to-action button linking to the status page
-- Unsubscribe link (required for compliance)
+- Unsubscribe link, unless it is [turned off](subscribers.md#turning-the-unsubscribe-link-off) for the subscriber or for all of them
 
 ### Headers
 
-Emails automatically include:
+Emails with an unsubscribe link also include:
 
 - `List-Unsubscribe` header for one-click unsubscribe
 - `List-Unsubscribe-Post` header for RFC 8058 compliance
