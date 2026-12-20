@@ -35,6 +35,28 @@ test.describe('Unsubscribe', () => {
     expect(await isActive(subscriber.id)).toBe(false)
   })
 
+  test('the one-click address from the List-Unsubscribe header unsubscribes on a POST', async ({ request }) => {
+    const subscriber = await createSubscriber({})
+    const oneClick = `/api/unsubscribe/${subscriber.unsubscribeToken}`
+
+    // Opening it does nothing but lead to the confirmation page: mail scanners follow links
+    const opened = await request.get(oneClick, { maxRedirects: 0 })
+    expect(opened.status()).toBe(303)
+    expect(opened.headers().location).toContain(`/unsubscribe/${subscriber.unsubscribeToken}`)
+    expect(await isActive(subscriber.id)).toBe(true)
+
+    // What a mail client sends for its own unsubscribe button
+    const posted = await request.post(oneClick, { form: { 'List-Unsubscribe': 'One-Click' } })
+    expect(posted.status()).toBe(200)
+    expect(await isActive(subscriber.id)).toBe(false)
+
+    // Pressing it again is harmless
+    expect((await request.post(oneClick, { form: { 'List-Unsubscribe': 'One-Click' } })).status()).toBe(200)
+
+    const unknown = await request.post('/api/unsubscribe/no-such-token', { form: { 'List-Unsubscribe': 'One-Click' } })
+    expect(unknown.status()).toBe(404)
+  })
+
   test('a managed subscriber cannot be unsubscribed through the link', async ({ page, request }) => {
     const subscriber = await createSubscriber({ allowUnsubscribe: false })
 
@@ -45,6 +67,10 @@ test.describe('Unsubscribe', () => {
     // The API refuses as well, so the page is not the only thing in the way
     const response = await request.post('/api/unsubscribe', { data: { token: subscriber.unsubscribeToken } })
     expect(response.status()).toBe(403)
+    const oneClick = await request.post(`/api/unsubscribe/${subscriber.unsubscribeToken}`, {
+      form: { 'List-Unsubscribe': 'One-Click' },
+    })
+    expect(oneClick.status()).toBe(403)
     expect(await isActive(subscriber.id)).toBe(true)
   })
 })
