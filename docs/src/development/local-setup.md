@@ -9,7 +9,7 @@ This guide explains how to set up Yet Another Status Page for local development.
 
 ## Dev Container (recommended)
 
-The repo includes a [Dev Container](https://containers.dev/) that provides Node.js 24 and runs PostgreSQL 18 as a sidecar container. You do not need a host Postgres install.
+The repo includes a [Dev Container](https://containers.dev/) that provides Node.js 26 and runs PostgreSQL 18 as a sidecar container. You do not need a host Postgres install.
 
 1. Clone the repository
 2. Open the folder in Cursor or VS Code

@@ -1,6 +1,6 @@
 services:
   cms:
-    image: node:24-alpine
+    image: node:26-alpine
     ports:
       - '3333:3000'
     volumes:

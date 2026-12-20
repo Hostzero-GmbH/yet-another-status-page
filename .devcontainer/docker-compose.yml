@@ -1,6 +1,6 @@
 services:
   app:
-    image: mcr.microsoft.com/devcontainers/javascript-node:24-bookworm
+    image: mcr.microsoft.com/devcontainers/javascript-node:26-bookworm
     volumes:
       - ..:/workspaces/yet-another-status-page:cached
     command: sleep infinity

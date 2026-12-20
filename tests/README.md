@@ -26,7 +26,7 @@ Tests run in an **isolated Docker environment** to ensure:
 ### Prerequisites
 
 1. **Docker** - Required for the isolated test environment
-2. **Node.js 20+** - For running Playwright
+2. **Node.js 26+** - For running Playwright
 
 ### Setup
 

@@ -3,7 +3,7 @@
 
 services:
   app:
-    image: node:24-alpine
+    image: node:26-alpine
     ports:
       - "3001:3000"
     volumes:
@@ -29,7 +29,7 @@ services:
       start_period: 90s
 
   db:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
