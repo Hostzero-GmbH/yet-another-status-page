@@ -156,7 +156,7 @@ Access **Configuration → Site Settings** to configure:
 - **SEO**: Meta titles and descriptions, and whether search engines may index the site
 - **Theme**: Accent colors for light and dark mode, custom CSS
 - **Status Labels**: The names of service, incident and maintenance statuses
-- **Status Override**: Maintenance mode and custom messages
+- **Status Override**: Maintenance mode, and one banner message that replaces the text for every status
 - **Maintenance**: How long finished maintenances stay on the status page
 - **Localization**: Timezone, locale, and week start (see below)
 

@@ -55,7 +55,9 @@ more than once. Two Services blocks with different groups give you two separate 
 
 To show the banner only during outages, untick the statuses you do not want it for, for
 example Operational and Maintenance. The banner texts are stored on the block. A Custom
-Status Message under Site Settings → Status Override replaces them while it is set.
+Status Message under Site Settings → Status Override replaces them while it is set. It applies
+to every status and does not depend on the Enable Maintenance Mode checkbox above it, so use
+the block's texts when the wording should differ per status.
 
 ## Drafts and live preview
 
