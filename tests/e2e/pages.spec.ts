@@ -76,16 +76,21 @@ test.describe('Custom pages', () => {
     const main = page.locator('main')
     await expect(main.getByText(first)).toBeVisible()
     await expect(main.getByText('Operational', { exact: true })).toBeVisible()
-    let content = await main.innerText()
+    let content = await main.last().innerText()
     expect(content.indexOf(first)).toBeLessThan(content.indexOf(second))
 
     // Swap the two paragraphs and drop the legend
     const update = await api('PATCH', `/pages/${doc.id}`, { layout: [text(second), text(first)], _status: 'published' })
     expect(update.status).toBe(200)
 
+    // Right after a reload the old and the new <main> can both be in the document for a
+    // moment, so read the settled one and retry until the new order is there
     await page.reload()
-    content = await main.innerText()
-    expect(content.indexOf(second)).toBeLessThan(content.indexOf(first))
+    await expect(async () => {
+      content = await main.last().innerText()
+      expect(content).toContain(second)
+      expect(content.indexOf(second)).toBeLessThan(content.indexOf(first))
+    }).toPass({ timeout: 15_000 })
     await expect(main.getByText('Operational', { exact: true })).toHaveCount(0)
   })
 
