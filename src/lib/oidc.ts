@@ -131,6 +131,28 @@ function isUserInAllowedGroups(userGroups: string[] | undefined): boolean {
   return hasAllowedGroup
 }
 
+/**
+ * Map the provider's userinfo response to the fields stored on the user.
+ *
+ * The email is lowercased because Payload stores emails in lowercase and the
+ * user lookup is case-sensitive. A provider that returns "Doe@example.com"
+ * (Entra ID does) would otherwise not find the user it created on the first
+ * login and fail on the unique email constraint.
+ */
+export function mapOIDCUserInfo(user: Record<string, unknown>): {
+  email: string | undefined
+  name: unknown
+  sub: unknown
+} {
+  const email = user.email || user.preferred_username
+
+  return {
+    email: typeof email === 'string' ? email.trim().toLowerCase() : undefined,
+    name: user.name || user.given_name || user.preferred_username,
+    sub: user.sub,
+  }
+}
+
 export function getOIDCPlugin(): Plugin | null {
   if (!isOIDCEnabled()) {
     return null
@@ -175,11 +197,7 @@ export function getOIDCPlugin(): Plugin | null {
         throw new Error('Access denied: User is not a member of an allowed group')
       }
       
-      return {
-        email: user.email || user.preferred_username,
-        name: user.name || user.given_name || user.preferred_username,
-        sub: user.sub,
-      }
+      return mapOIDCUserInfo(user)
     },
 
     successRedirect(_req: PayloadRequest) {
