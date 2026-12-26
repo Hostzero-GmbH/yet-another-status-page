@@ -43,7 +43,7 @@
     "payload-oauth2": "^1.0.21",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sass": "^1.109.0",
+    "sass": "^2.3.0",
     "sharp": "0.35.6",
     "tailwind-merge": "^3.7.3",
     "twilio": "^6.4.1",
